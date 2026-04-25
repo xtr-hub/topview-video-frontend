@@ -1132,6 +1132,66 @@ paths:
         '200':
           description: 成功
 
+  /api/user/history:
+    get:
+      tags:
+        - 用户模块
+      summary: 获取观看历史
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Video'
+                      total:
+                        type: integer
+    post:
+      tags:
+        - 用户模块
+      summary: 添加观看记录
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - video_id
+              properties:
+                video_id:
+                  type: integer
+                  example: 1
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
   /api/video/{video_id}/comment:
     post:
       tags:

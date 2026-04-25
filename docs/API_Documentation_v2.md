@@ -1,7 +1,7 @@
-# 视频管理系统 API 接口文档 v2.0
+# 视频管理系统 API 接口文档 v2.1
 
 > 基于实际数据库结构修订  
-> 最后更新：2026-04-19
+> 最后更新：2026-04-26
 
 ---
 
@@ -854,6 +854,80 @@ Authorization: Bearer {{token}}
 
 ---
 
+### 3.8 获取观看历史
+
+```
+GET /api/user/history?page=1&size=20
+Authorization: Bearer {{token}}
+```
+
+**请求参数**
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| page | int | 否 | 页码，默认 1 |
+| size | int | 否 | 每页数量，默认 20 |
+
+**响应示例**
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": [
+    {
+      "id": 1,
+      "video": "/uploads/video.mp4",
+      "video_cover": "/uploads/cover.jpg",
+      "user_id": 1,
+      "video_name": "视频标题",
+      "video_duration": 180,
+      "liked_count": 500,
+      "comments_count": 50,
+      "status": 1,
+      "play_count": 10000,
+      "collection_count": 100,
+      "forward_count": 0,
+      "video_size": 10485760,
+      "create_time": "2026-01-01T12:00:00",
+      "update_time": "2026-01-01T12:00:00",
+      "username": "UP 主",
+      "user_image": ""
+    }
+  ],
+  "total": 10
+}
+```
+
+---
+
+### 3.9 添加观看记录
+
+```
+POST /api/user/history
+Authorization: Bearer {{token}}
+```
+
+**请求参数**
+```json
+{
+  "video_id": 1
+}
+```
+
+**说明**
+- 用户开始观看视频时调用
+- 同一视频短时间内重复记录会被后端去重
+
+**响应示例**
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": null
+}
+```
+
+---
+
 ## 评论模块
 
 ### 4.1 发表评论
@@ -1037,6 +1111,19 @@ Authorization: Bearer {{token}}
 
 ## 📝 修订记录
 
+### v2.1 (2026-04-26)
+
+**新增接口**
+1. 用户头像上传 — `POST /api/user/avatar`
+2. 观看历史 — `GET /api/user/history`、`POST /api/user/history`
+3. 视频列表返回 `is_liked`、`is_collected`、`user_image` 字段
+
+**字段变更**
+- 用户信息接口 `avatar` → `image`
+- 视频详情中 `user_avatar` → `user_image`
+
+---
+
 ### v2.0 (2026-04-19)
 
 **主要变更**
@@ -1106,5 +1193,5 @@ const API = {
 
 ---
 
-**文档版本**: v2.0  
-**最后更新**: 2026-04-19
+**文档版本**: v2.1  
+**最后更新**: 2026-04-26
