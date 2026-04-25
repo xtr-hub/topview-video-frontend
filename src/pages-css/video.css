@@ -1,0 +1,168 @@
+/* 视频上传页面样式 */
+.upload-container {
+    max-width: 800px;
+}
+
+.upload-box {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+}
+
+.upload-box h2 {
+    font-size: 20px;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+}
+
+/* 上传区域 */
+.upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg-secondary);
+}
+
+.upload-area:hover {
+    border-color: var(--primary-color);
+    background: rgba(0, 161, 214, 0.05);
+}
+
+.upload-area.dragover {
+    border-color: var(--primary-color);
+    background: rgba(0, 161, 214, 0.1);
+}
+
+.upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.upload-icon {
+    width: 64px;
+    height: 64px;
+    color: var(--text-muted);
+}
+
+.upload-placeholder p {
+    font-size: 16px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.upload-tip {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* 上传进度 */
+.upload-progress {
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.file-name {
+    font-size: 14px;
+    color: var(--text-primary);
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.progress-percent {
+    font-size: 14px;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), #667eea);
+    border-radius: 4px;
+    transition: width 0.3s;
+    width: 0%;
+}
+
+.cancel-btn {
+    padding: 8px 20px;
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+}
+
+.cancel-btn:hover {
+    background: var(--danger-color);
+    color: white;
+}
+
+/* 视频信息表单 */
+.video-info-form {
+    margin-top: 24px;
+}
+
+.cover-upload {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.cover-upload:hover {
+    border-color: var(--primary-color);
+}
+
+.cover-tip {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+#cover-preview {
+    max-width: 100%;
+    max-height: 150px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+}
+
+/* 表单验证错误 */
+.form-group.error input,
+.form-group.error textarea,
+.form-group.error select {
+    border-color: var(--danger-color);
+}
+
+.form-group .error-message {
+    color: var(--danger-color);
+    font-size: 12px;
+    margin-top: 4px;
+}

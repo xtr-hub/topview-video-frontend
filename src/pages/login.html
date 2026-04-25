@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 视频管理系统</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/pages-css/login.css">
+    <script type="module" src="/pages/login.js"></script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>视频管理系统</h1>
+                <p>欢迎登录</p>
+            </div>
+
+            <div class="login-tabs">
+                <button class="tab-btn active" data-tab="phone">手机号登录</button>
+                <button class="tab-btn" data-tab="username">用户名登录</button>
+                <button class="tab-btn" data-tab="register">手机号注册</button>
+            </div>
+
+            <form id="phone-login-form" class="login-form active">
+                <div class="form-group">
+                    <label for="phone">手机号</label>
+                    <input type="tel" id="phone" name="phone" placeholder="请输入手机号" maxlength="11">
+                </div>
+                <div class="form-group">
+                    <label for="code">验证码</label>
+                    <div class="code-input-group">
+                        <input type="text" id="code" name="code" placeholder="请输入验证码" maxlength="6">
+                        <button type="button" id="send-code-btn" class="send-code-btn">获取验证码</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="phone-password">密码（可选，用于自动注册）</label>
+                    <input type="password" id="phone-password" name="password" placeholder="请设置密码">
+                </div>
+                <button type="submit" class="submit-btn">登录</button>
+            </form>
+
+            <form id="username-login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入密码">
+                </div>
+                <button type="submit" class="submit-btn">登录</button>
+            </form>
+
+            <form id="register-login-form" class="login-form">
+                <div class="form-group">
+                    <label for="register-phone">手机号</label>
+                    <input type="tel" id="register-phone" name="phone" placeholder="请输入手机号" maxlength="11">
+                </div>
+                <div class="form-group">
+                    <label for="register-code">验证码</label>
+                    <div class="code-input-group">
+                        <input type="text" id="register-code" name="code" placeholder="请输入验证码" maxlength="6">
+                        <button type="button" id="register-send-code-btn" class="send-code-btn">获取验证码</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" name="username" placeholder="请设置用户名">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" id="register-password" name="password" placeholder="请设置密码（至少 6 位）">
+                </div>
+                <button type="submit" class="submit-btn">注册并登录</button>
+            </form>
+
+            <div class="login-footer">
+                <p>登录即表示您同意我们的<a href="#">服务条款</a>和<a href="#">隐私政策</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

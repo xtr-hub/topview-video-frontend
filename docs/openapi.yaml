@@ -1,0 +1,1425 @@
+openapi: 3.0.3
+info:
+  title: 视频管理系统 API
+  version: v2.0
+  description: 基于实际数据库结构修订
+servers:
+  - url: http://localhost:8086
+    description: 本地开发环境
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 1=成功，0=失败
+          example: 1
+        msg:
+          type: string
+          description: 响应消息
+          example: success
+        data:
+          description: 响应数据
+
+    Video:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        video:
+          type: string
+          example: /uploads/video.mp4
+        video_cover:
+          type: string
+          example: /uploads/cover.jpg
+        user_id:
+          type: integer
+          example: 1
+        video_name:
+          type: string
+          example: 精彩视频
+        video_duration:
+          type: integer
+          example: 180
+        liked_count:
+          type: integer
+          example: 500
+        comments_count:
+          type: integer
+          example: 50
+        status:
+          type: integer
+          description: 0-审核中，1-已发布，2-已下架
+          example: 1
+        play_count:
+          type: integer
+          example: 10000
+        collection_count:
+          type: integer
+          example: 100
+        forward_count:
+          type: integer
+          example: 10
+        video_size:
+          type: integer
+          example: 10485760
+        create_time:
+          type: string
+          format: date-time
+          example: "2026-01-01T12:00:00"
+        update_time:
+          type: string
+          format: date-time
+          example: "2026-01-01T12:00:00"
+        username:
+          type: string
+          example: UP 主
+        user_image:
+          type: string
+          example: ""
+        is_liked:
+          type: boolean
+          example: false
+        is_collected:
+          type: boolean
+          example: false
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: admin
+        phone:
+          type: string
+          example: "13800138000"
+        image:
+          type: string
+          example: ""
+        role:
+          type: integer
+          description: 0-普通用户 1-管理员
+          example: 1
+        create_time:
+          type: string
+          format: date-time
+          example: "2026-01-01T12:00:00"
+        update_time:
+          type: string
+          format: date-time
+          example: "2026-01-01T12:00:00"
+
+    UserInList:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        username:
+          type: string
+          example: UP主A
+        image:
+          type: string
+          example: /uploads/avatar.jpg
+        follower_count:
+          type: integer
+          example: 1000
+        video_count:
+          type: integer
+          example: 50
+        create_time:
+          type: string
+          format: date-time
+          example: "2026-01-01T12:00:00"
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        type:
+          type: string
+          description: system/follow/video
+          example: video
+        title:
+          type: string
+          example: 你关注的UP主发布了新视频
+        content:
+          type: string
+          example: UP主A 发布了《新视频标题》
+        video_id:
+          type: integer
+          example: 10
+        user_id:
+          type: integer
+          example: 2
+        is_read:
+          type: boolean
+          example: false
+        create_time:
+          type: string
+          format: date-time
+          example: "2026-04-24T10:00:00"
+
+    Coupon:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: 新用户专属券
+        discount:
+          type: integer
+          description: 折扣值（金额或百分比）
+          example: 10
+        discount_type:
+          type: string
+          description: amount(减免金额) / percent(折扣百分比)
+          example: amount
+        min_amount:
+          type: integer
+          example: 50
+        total_stock:
+          type: integer
+          example: 1000
+        remaining_stock:
+          type: integer
+          example: 520
+        is_grabbed:
+          type: boolean
+          example: false
+        expire_time:
+          type: string
+          format: date-time
+          example: "2026-05-01T23:59:59"
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        content:
+          type: string
+          example: 这是评论内容
+        user_id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: 用户名
+        user_image:
+          type: string
+          example: ""
+        liked_count:
+          type: integer
+          example: 10
+        parent_id:
+          type: integer
+          nullable: true
+          example: null
+        create_time:
+          type: string
+          format: date-time
+          example: "2026-01-01T12:00:00"
+
+paths:
+  /user/code:
+    post:
+      tags:
+        - 用户模块
+      summary: 发送验证码
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - phone
+              properties:
+                phone:
+                  type: string
+                  example: "13800138000"
+      responses:
+        '200':
+          description: 发送成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: "null"
+
+  /user/login:
+    post:
+      tags:
+        - 用户模块
+      summary: 登录（手机号验证码 / 用户名密码）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required:
+                    - phone
+                    - code
+                  properties:
+                    phone:
+                      type: string
+                      example: "13800138000"
+                    code:
+                      type: string
+                      example: "123456"
+                    password:
+                      type: string
+                      description: 新用户自动注册时需要
+                      example: "123456"
+                - type: object
+                  required:
+                    - username
+                    - password
+                  properties:
+                    username:
+                      type: string
+                      example: admin
+                    password:
+                      type: string
+                      example: "123456"
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: string
+                        description: JWT Token
+                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...
+
+  /api/user/info:
+    get:
+      tags:
+        - 用户模块
+      summary: 获取用户信息
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+              example:
+                code: 1
+                msg: success
+                data:
+                  id: 1
+                  username: admin
+                  phone: "13800138000"
+                  image: ""
+                  role: 1
+                  create_time: "2026-01-01T12:00:00"
+                  update_time: "2026-01-01T12:00:00"
+    put:
+      tags:
+        - 用户模块
+      summary: 更新用户信息
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  example: http://example.com/new-image.jpg
+                username:
+                  type: string
+                  example: newname
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /api/user/avatar:
+    post:
+      tags:
+        - 用户模块
+      summary: 上传头像
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - avatar
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+                  description: 头像图片文件
+      responses:
+        '200':
+          description: 上传成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: 上传成功
+                data:
+                  image: http://localhost:8086/uploads/avatar/xxx.jpg
+
+  /api/user/videos:
+    get:
+      tags:
+        - 用户模块
+      summary: 获取我的视频列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: 页码
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: 每页数量
+        - name: status
+          in: query
+          schema:
+            type: integer
+            enum: [0, 1, 2]
+          description: 0-审核中 1-已发布 2-已下架
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Video'
+                      total:
+                        type: integer
+
+  /api/user/favorites:
+    get:
+      tags:
+        - 用户模块
+      summary: 获取我的收藏列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /api/user/{user_id}/follow:
+    post:
+      tags:
+        - 用户模块
+      summary: 关注用户
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 关注成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: 关注成功
+                data:
+                  is_following: true
+                  follower_count: 101
+    delete:
+      tags:
+        - 用户模块
+      summary: 取消关注
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 取消成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /api/user/following:
+    get:
+      tags:
+        - 用户模块
+      summary: 获取关注列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/UserInList'
+                      total:
+                        type: integer
+
+  /api/user/followers:
+    get:
+      tags:
+        - 用户模块
+      summary: 获取粉丝列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /api/user/{user_id}/follow/status:
+    get:
+      tags:
+        - 用户模块
+      summary: 关注状态查询
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  is_following: true
+
+  /api/video/list:
+    get:
+      tags:
+        - 视频模块
+      summary: 获取视频列表
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 12
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [latest, hot, like]
+            default: latest
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  - id: 1
+                    video: /uploads/video.mp4
+                    video_cover: /uploads/cover.jpg
+                    user_id: 1
+                    video_name: 精彩视频
+                    video_duration: 180
+                    liked_count: 500
+                    comments_count: 50
+                    status: 1
+                    play_count: 10000
+                    collection_count: 100
+                    forward_count: 0
+                    video_size: 10485760
+                    create_time: "2026-01-01T12:00:00"
+                    update_time: "2026-01-01T12:00:00"
+                    username: UP 主
+                    user_image: ""
+                    is_liked: false
+                    is_collected: false
+                total: 100
+
+  /api/video/{video_id}:
+    get:
+      tags:
+        - 视频模块
+      summary: 获取视频详情
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  id: 1
+                  video: /uploads/video.mp4
+                  video_cover: /uploads/cover.jpg
+                  user_id: 1
+                  video_name: 视频标题
+                  video_duration: 180
+                  liked_count: 500
+                  comments_count: 50
+                  status: 1
+                  play_count: 10000
+                  collection_count: 100
+                  forward_count: 10
+                  video_size: 10485760
+                  create_time: "2026-01-01T12:00:00"
+                  update_time: "2026-01-01T12:00:00"
+                  username: UP 主
+                  user_image: ""
+                  is_liked: false
+                  is_collected: false
+    delete:
+      tags:
+        - 视频模块
+      summary: 删除视频
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 删除成功
+    put:
+      tags:
+        - 视频模块
+      summary: 更新视频信息
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                video_name:
+                  type: string
+                  example: 新的视频标题
+                video_cover:
+                  type: string
+                  example: /uploads/new-cover.jpg
+      responses:
+        '200':
+          description: 更新成功
+
+  /api/video/upload:
+    post:
+      tags:
+        - 视频模块
+      summary: 上传视频
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - video
+                - video_name
+              properties:
+                video:
+                  type: string
+                  format: binary
+                  description: 视频文件（MP4/AVI/MOV/MKV/WebM）
+                video_name:
+                  type: string
+                  description: 视频标题（最多255字符）
+                video_cover:
+                  type: string
+                  format: binary
+                  description: 封面图片（JPG/PNG）
+                remark:
+                  type: string
+                  description: 备注
+      responses:
+        '200':
+          description: 上传成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: 上传成功
+                data:
+                  id: 1
+                  video: /uploads/2026/04/19/xxx.mp4
+                  video_cover: /uploads/2026/04/19/xxx.jpg
+                  user_id: 1
+                  video_name: 我的视频
+                  video_duration: 180
+                  liked_count: 0
+                  comments_count: 0
+                  status: 0
+                  play_count: 0
+                  collection_count: 0
+                  forward_count: 0
+                  video_size: 10485760
+                  create_time: "2026-04-19T14:00:00"
+                  update_time: "2026-04-19T14:00:00"
+
+  /api/video/{video_id}/like:
+    post:
+      tags:
+        - 视频模块
+      summary: 点赞视频
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 点赞成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: 点赞成功
+                data:
+                  is_liked: true
+                  liked_count: 501
+    delete:
+      tags:
+        - 视频模块
+      summary: 取消点赞
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 已取消
+
+  /api/video/{video_id}/collect:
+    post:
+      tags:
+        - 视频模块
+      summary: 收藏视频
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 收藏成功
+    delete:
+      tags:
+        - 视频模块
+      summary: 取消收藏
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 已取消收藏
+
+  /api/video/search:
+    get:
+      tags:
+        - 视频模块
+      summary: 搜索视频
+      parameters:
+        - name: keyword
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 12
+      responses:
+        '200':
+          description: 成功
+
+  /api/video/{video_id}/play:
+    post:
+      tags:
+        - 视频模块
+      summary: 增加播放量
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 播放量已增加
+
+  /api/video/recommend:
+    get:
+      tags:
+        - 视频模块
+      summary: 推荐视频
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  - id: 1
+                    video: /uploads/video.mp4
+                    video_cover: /uploads/cover.jpg
+                    user_id: 1
+                    video_name: 精彩视频
+                    video_duration: 180
+                    liked_count: 500
+                    comments_count: 0
+                    status: 1
+                    play_count: 10000
+                    collection_count: 100
+                    forward_count: 0
+                    video_size: 10485760
+                    create_time: "2026-01-01T12:00:00"
+                    update_time: "2026-01-01T12:00:00"
+                    username: UP 主
+                    user_image: ""
+
+  /api/notifications:
+    get:
+      tags:
+        - 推送通知模块
+      summary: 获取通知列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [system, follow, video]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  - id: 1
+                    type: video
+                    title: 你关注的UP主发布了新视频
+                    content: UP主A 发布了《新视频标题》
+                    video_id: 10
+                    user_id: 2
+                    is_read: false
+                    create_time: "2026-04-24T10:00:00"
+                total: 5
+                unread_count: 3
+    post:
+      tags:
+        - 推送通知模块
+      summary: 全部标记已读
+      operationId: markAllNotificationsRead
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 已标记全部已读
+
+  /api/notifications/{notification_id}/read:
+    post:
+      tags:
+        - 推送通知模块
+      summary: 标记通知已读
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 已标记已读
+
+  /api/notifications/read-all:
+    post:
+      tags:
+        - 推送通知模块
+      summary: 全部标记已读
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 已标记全部已读
+
+  /api/notifications/unread-count:
+    get:
+      tags:
+        - 推送通知模块
+      summary: 获取未读通知数
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  unread_count: 5
+
+  /api/video/{video_id}/coupons:
+    get:
+      tags:
+        - 优惠券模块
+      summary: 获取视频可用优惠券
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  - id: 1
+                    name: 新用户专属券
+                    discount: 10
+                    discount_type: amount
+                    min_amount: 50
+                    total_stock: 1000
+                    remaining_stock: 520
+                    is_grabbed: false
+                    expire_time: "2026-05-01T23:59:59"
+
+  /api/coupon/{coupon_id}/grab:
+    post:
+      tags:
+        - 优惠券模块
+      summary: 抢购优惠券
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: coupon_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 抢购成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: 抢购成功
+                data:
+                  remaining_stock: 519
+
+  /api/user/coupons:
+    get:
+      tags:
+        - 优惠券模块
+      summary: 获取我的优惠券
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [unused, used, expired]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+
+  /api/video/{video_id}/comment:
+    post:
+      tags:
+        - 评论模块
+      summary: 发表评论
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  example: 这是评论内容
+      responses:
+        '200':
+          description: 发表成功
+
+  /api/video/{video_id}/comment/reply:
+    post:
+      tags:
+        - 评论模块
+      summary: 回复评论
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+                - parent_id
+              properties:
+                content:
+                  type: string
+                  example: 回复内容
+                parent_id:
+                  type: integer
+                  description: 被回复的评论ID
+                  example: 1
+      responses:
+        '200':
+          description: 回复成功
+
+  /api/video/{video_id}/comments:
+    get:
+      tags:
+        - 评论模块
+      summary: 获取评论列表
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  - id: 1
+                    content: 这是评论内容
+                    user_id: 1
+                    username: 用户名
+                    user_image: ""
+                    liked_count: 10
+                    parent_id: null
+                    create_time: "2026-01-01T12:00:00"
+                total: 50
+
+  /api/comment/{comment_id}/like:
+    post:
+      tags:
+        - 评论模块
+      summary: 点赞评论
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: comment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 点赞成功
+
+  /api/comment/{comment_id}:
+    delete:
+      tags:
+        - 评论模块
+      summary: 删除评论
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: comment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 删除成功
+
+  /api/admin/stats:
+    get:
+      tags:
+        - 管理后台
+      summary: 获取统计数据
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              example:
+                code: 1
+                msg: success
+                data:
+                  video_count: 100
+                  user_count: 500
+                  comment_count: 2000
+                  total_play_count: 1000000
+
+  /api/admin/videos:
+    get:
+      tags:
+        - 管理后台
+      summary: 视频管理列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: status
+          in: query
+          schema:
+            type: integer
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+
+  /api/admin/videos/{video_id}/status:
+    put:
+      tags:
+        - 管理后台
+      summary: 审核视频
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: integer
+                  description: 1-通过 2-拒绝
+                  example: 1
+      responses:
+        '200':
+          description: 审核成功
+
+  /api/admin/users:
+    get:
+      tags:
+        - 管理后台
+      summary: 用户管理列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+
+  /api/admin/users/{user_id}/role:
+    put:
+      tags:
+        - 管理后台
+      summary: 修改用户角色
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: integer
+                  description: 0-普通用户 1-管理员
+                  example: 1
+      responses:
+        '200':
+          description: 修改成功
+
+  /api/admin/comments:
+    get:
+      tags:
+        - 管理后台
+      summary: 评论管理列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功

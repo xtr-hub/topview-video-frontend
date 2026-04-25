@@ -1,0 +1,321 @@
+import './lib/api.js';
+import './lib/common.js';
+import './style.css';
+import './pages-css/home.css';
+
+let currentPage = 1;
+const pageSize = 12;
+let currentSort = 'latest';
+let isLoading = false;
+let hasMore = true;
+
+document.addEventListener('DOMContentLoaded', function () {
+  Common.initTheme();
+  updateLoginStatus();
+  initHeader();
+  initSort();
+  initNotifications();
+  loadVideoList();
+});
+
+function initHeader() {
+  const uploadBtn = document.getElementById('upload-btn');
+  if (uploadBtn) {
+    uploadBtn.addEventListener('click', function () {
+      if (!API.isLoggedIn()) { Common.goToLogin(); return; }
+      window.location.href = '/pages/video-upload.html';
+    });
+  }
+
+  const logoutBtn = document.getElementById('logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      API.logout();
+    });
+  }
+
+  const searchBtn = document.getElementById('search-btn');
+  const searchInput = document.getElementById('search-input');
+  if (searchBtn && searchInput) {
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') performSearch();
+    });
+  }
+
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () { Common.toggleTheme(); });
+  }
+}
+
+function updateLoginStatus() {
+  const loggedInMenu = document.getElementById('user-menu');
+  const authButtons = document.getElementById('auth-buttons');
+
+  if (API.isLoggedIn()) {
+    if (loggedInMenu) loggedInMenu.style.display = 'flex';
+    if (authButtons) authButtons.style.display = 'none';
+  } else {
+    if (loggedInMenu) loggedInMenu.style.display = 'none';
+    if (authButtons) authButtons.style.display = 'flex';
+  }
+
+  const loginBtn = document.getElementById('login-btn');
+  if (loginBtn) {
+    loginBtn.addEventListener('click', function () {
+      window.location.href = '/pages/login.html';
+    });
+  }
+
+  const registerBtn = document.getElementById('register-btn');
+  if (registerBtn) {
+    registerBtn.addEventListener('click', function () {
+      window.location.href = '/pages/login.html';
+    });
+  }
+}
+
+async function performSearch() {
+  const keyword = document.getElementById('search-input').value.trim();
+  if (!keyword) { Common.showWarning('请输入搜索关键词'); return; }
+
+  try {
+    const result = await API.searchVideo(keyword);
+    const videos = result.data || [];
+    if (videos.length === 0) { Common.showWarning('未找到相关视频'); return; }
+    document.getElementById('video-list').innerHTML = '';
+    renderVideos(videos);
+  } catch (error) {
+    const errorMsg = error.message || '搜索失败';
+    Common.showError(errorMsg);
+  }
+}
+
+function initSort() {
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      currentSort = this.dataset.sort;
+      resetAndLoad();
+    });
+  });
+}
+
+function resetAndLoad() {
+  currentPage = 1;
+  hasMore = true;
+  document.getElementById('video-list').innerHTML = '';
+  document.getElementById('load-more').classList.remove('no-more');
+  loadVideoList();
+}
+
+async function loadVideoList() {
+  if (isLoading || !hasMore) return;
+  isLoading = true;
+  const loadMoreBtn = document.getElementById('load-more-btn');
+  if (loadMoreBtn) loadMoreBtn.disabled = true;
+
+  try {
+    const params = { page: currentPage, size: pageSize, sort: currentSort };
+
+    const result = await API.getVideoList(params);
+    const videos = result.data || [];
+
+    hideSystemNotice();
+
+    if (videos.length === 0) {
+      hasMore = false;
+      if (currentPage === 1) showEmptyState();
+    } else {
+      renderVideos(videos);
+      currentPage++;
+    }
+    if (!hasMore) document.getElementById('load-more').classList.add('no-more');
+  } catch (error) {
+    showSystemNotice();
+    Common.showError(error.message || '加载失败');
+    loadMockVideos();
+  } finally {
+    isLoading = false;
+    if (loadMoreBtn) loadMoreBtn.disabled = false;
+  }
+}
+
+function renderVideos(videos) {
+  const container = document.getElementById('video-list');
+  container.insertAdjacentHTML('beforeend', videos.map(v => Common.createVideoCard(v)).join(''));
+
+  container.querySelectorAll('.video-card').forEach(card => {
+    card.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const videoId = this.dataset.videoId;
+      if (videoId) {
+        if (videoId.startsWith('mock_')) {
+          Common.showWarning('模拟数据无法播放，请连接后端查看真实视频');
+          return;
+        }
+        window.location.href = `/pages/video-play.html?id=${videoId}`;
+      }
+    });
+  });
+}
+
+function showEmptyState() {
+  document.getElementById('video-list').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-state-icon">🎬</div>
+      <div class="empty-state-text">暂无视频</div>
+      <div class="empty-state-subtext">成为第一个上传视频的人吧！</div>
+    </div>`;
+}
+
+function showSystemNotice() {
+  const notice = document.getElementById('system-notice');
+  if (notice) notice.style.display = 'flex';
+}
+
+function hideSystemNotice() {
+  const notice = document.getElementById('system-notice');
+  if (notice) notice.style.display = 'none';
+}
+
+const loadMoreBtn = document.getElementById('load-more-btn');
+if (loadMoreBtn) loadMoreBtn.addEventListener('click', loadVideoList);
+
+function generateMockVideos(count) {
+  const titles = ['精彩视频分享', '热门视频推荐', '原创视频作品', '经典视频合集', '最新视频发布', '优质视频内容'];
+  return Array.from({ length: count }, (_, i) => ({
+    id: `mock_${Date.now()}_${i}`,
+    video_name: titles[Math.floor(Math.random() * titles.length)] + ` #${i + 1}`,
+    video_cover: `https://picsum.photos/seed/${i + 1}/320/180`,
+    video_duration: Math.floor(Math.random() * 600) + 30,
+    play_count: Math.floor(Math.random() * 100000),
+    liked_count: Math.floor(Math.random() * 10000),
+    username: `用户${Math.floor(Math.random() * 1000)}`,
+    create_time: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
+  }));
+}
+
+function loadMockVideos() {
+  renderVideos(generateMockVideos(12));
+  hasMore = true;
+}
+
+// ==================== 通知功能 ====================
+
+function initNotifications() {
+  const btn = document.getElementById('notification-btn');
+  if (!btn || !API.isLoggedIn()) return;
+
+  btn.style.display = 'flex';
+  btn.addEventListener('click', toggleNotificationDropdown);
+  loadUnreadNotificationCount();
+}
+
+async function loadUnreadNotificationCount() {
+  try {
+    const result = await API.getUnreadNotificationCount();
+    const count = result.data?.unread_count || 0;
+    const badge = document.getElementById('notification-badge');
+    if (count > 0) {
+      badge.style.display = 'inline-block';
+      badge.textContent = count > 99 ? '99+' : count;
+    } else {
+      badge.style.display = 'none';
+    }
+  } catch {
+    // 后端未连接，忽略
+  }
+}
+
+function toggleNotificationDropdown() {
+  let dropdown = document.getElementById('notification-dropdown');
+  if (!dropdown) {
+    dropdown = document.createElement('div');
+    dropdown.id = 'notification-dropdown';
+    dropdown.innerHTML = `
+      <div class="notification-header">
+        <h4>通知</h4>
+        <button id="mark-all-read" class="mark-all-read">全部已读</button>
+      </div>
+      <div class="notification-list" id="notification-list"></div>
+    `;
+    document.body.appendChild(dropdown);
+  }
+  if (dropdown.style.display === 'none') {
+    dropdown.style.display = 'block';
+    loadNotifications();
+  } else {
+    dropdown.style.display = 'none';
+  }
+}
+
+async function loadNotifications() {
+  const container = document.getElementById('notification-list');
+  try {
+    const result = await API.getNotifications({ page: 1, size: 10 });
+    const notifications = result.data || [];
+    if (notifications.length === 0) {
+      container.innerHTML = '<div class="empty-notification">暂无通知</div>';
+      return;
+    }
+    renderNotifications(notifications);
+  } catch {
+    container.innerHTML = '<div class="empty-notification">暂无通知</div>';
+  }
+}
+
+function renderNotifications(notifications) {
+  const container = document.getElementById('notification-list');
+  const html = notifications.map(n => `
+    <div class="notification-item ${n.is_read ? '' : 'unread'}" data-id="${n.id}">
+      <div class="notification-icon">${getNotificationIcon(n.type)}</div>
+      <div class="notification-content">
+        <div class="notification-title">${Common.escapeHtml(n.title)}</div>
+        <div class="notification-text">${Common.escapeHtml(n.content)}</div>
+        <div class="notification-time">${Common.formatRelativeTime(n.create_time)}</div>
+      </div>
+    </div>
+  `).join('');
+  container.innerHTML = html;
+
+  container.querySelectorAll('.notification-item.unread').forEach(item => {
+    item.addEventListener('click', async function () {
+      const id = this.dataset.id;
+      if (id) {
+        try { await API.markNotificationRead(id); } catch {}
+        this.classList.add('read');
+        this.classList.remove('unread');
+        loadUnreadNotificationCount();
+      }
+    });
+  });
+
+  const markAllBtn = document.getElementById('mark-all-read');
+  if (markAllBtn) {
+    markAllBtn.addEventListener('click', async function () {
+      try {
+        await API.markAllNotificationsRead();
+        loadUnreadNotificationCount();
+        loadNotifications();
+        Common.showSuccess('已全部标记为已读');
+      } catch (error) { Common.showError(error.message || '操作失败'); }
+    });
+  }
+}
+
+function getNotificationIcon(type) {
+  const icons = { system: '📢', follow: '👤', video: '🎬' };
+  return icons[type] || '🔔';
+}
+
+document.addEventListener('click', function (e) {
+  const dropdown = document.getElementById('notification-dropdown');
+  const btn = document.getElementById('notification-btn');
+  if (dropdown && dropdown.style.display === 'block' && btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+    dropdown.style.display = 'none';
+  }
+});
