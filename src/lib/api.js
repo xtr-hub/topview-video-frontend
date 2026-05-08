@@ -78,6 +78,12 @@ async function request(url, options = {}) {
 
     const data = await response.json();
     if (data.code === 0) throw new Error(data.msg || '请求失败');
+    // 自动归一化 MyBatis-Plus 分页格式
+    if (data.data && typeof data.data === 'object' && 'records' in data.data) {
+      const page = data.data;
+      data.data = page.records || [];
+      data.total = page.total || 0;
+    }
     return data;
   } catch (error) {
     console.error('API 请求错误:', error);
