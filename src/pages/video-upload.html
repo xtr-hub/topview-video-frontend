@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传视频 - 视频管理系统</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/pages-css/video.css">
+    <script type="module" src="/pages/video-upload.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo"><h1>视频管理系统</h1></div>
+            <div class="header-actions">
+                <a href="/index.html" class="btn-home">返回首页</a>
+                <button class="theme-toggle" id="theme-toggle" title="切换主题">
+                    <span class="theme-icon">☾</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container upload-container">
+        <div class="upload-box">
+            <h2>上传视频</h2>
+
+            <div class="upload-area" id="upload-area">
+                <div class="upload-placeholder">
+                    <div class="upload-icon">视</div>
+                    <p class="upload-hint">点击或拖拽文件到此处上传</p>
+                    <span class="text-muted">支持 MP4、AVI、MOV、MKV、WebM 格式，最大 500MB</span>
+                </div>
+                <input type="file" id="video-file" accept="video/*" hidden>
+            </div>
+
+            <div class="upload-progress" id="upload-progress">
+                <div class="progress-info">
+                    <span class="file-name" id="file-name"></span>
+                    <span class="progress-percent" id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <form id="video-info-form" class="video-info-form">
+                <div class="form-group">
+                    <label for="video-title">视频标题 *</label>
+                    <input type="text" id="video-title" name="video_name" placeholder="请输入视频标题（最多 255 字符）" maxlength="255" required>
+                </div>
+                <div class="form-group">
+                    <label for="video-remark">备注说明</label>
+                    <textarea id="video-remark" name="remark" placeholder="请输入视频描述或备注（可选）" rows="4" maxlength="500"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="video-cover">封面图片（可选）</label>
+                    <div class="cover-upload" id="cover-upload">
+                        <img id="cover-preview" class="cover-preview-img" src="" alt="封面预览">
+                        <div id="cover-placeholder">
+                            <div class="cover-icon">图</div>
+                            <span class="text-muted">点击上传封面图片</span>
+                        </div>
+                        <input type="file" id="video-cover-input" accept="image/*" hidden>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-info">取消</button>
+                    <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">发布视频</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

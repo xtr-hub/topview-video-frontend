@@ -1,0 +1,215 @@
+/* 首页特定样式 */
+
+/* 系统通知 */
+.system-notice {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border: 1px solid #ff9800;
+    border-radius: var(--radius-md);
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #e65100;
+    font-size: 14px;
+}
+
+.system-notice .notice-icon {
+    font-size: 18px;
+}
+
+/* Banner 区域 */
+.home-banner {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #667eea 100%);
+    border-radius: var(--radius-lg);
+    padding: 32px 40px;
+    margin-bottom: 24px;
+    color: white;
+}
+
+.home-banner h2 {
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.home-banner p {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+/* 热门视频标签 */
+.trending-tags {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.trending-tag {
+    padding: 8px 16px;
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+}
+
+.trending-tag:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.trending-tag.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* 视频卡片增强 */
+.video-card {
+    position: relative;
+}
+
+.video-card-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.video-card:hover .video-card-overlay {
+    opacity: 1;
+}
+
+.play-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--primary-color);
+}
+
+/* 视频统计信息 */
+.video-stats {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.video-stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.video-stat-icon {
+    font-size: 14px;
+}
+
+/* 分区导航 */
+.category-nav {
+    background: var(--bg-primary);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+}
+
+.category-item {
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.category-item:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.category-item.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* 加载更多状态 */
+.load-more.loading #load-more-btn {
+    position: relative;
+    color: transparent;
+}
+
+.load-more.loading #load-more-btn::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 2px solid rgba(0, 161, 214, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 0.8s linear infinite;
+}
+
+.load-more.no-more {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.load-more.no-more #load-more-btn {
+    display: none;
+}
+
+/* 骨架屏加载 */
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: var(--radius-md);
+}
+
+@keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-cover {
+    width: 100%;
+    padding-top: 56.25%;
+    margin-bottom: 12px;
+}
+
+.skeleton-title {
+    height: 16px;
+    margin-bottom: 8px;
+}
+
+.skeleton-text {
+    height: 12px;
+    width: 60%;
+}

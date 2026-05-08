@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频管理系统</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pages-css/home.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="header">
+    <div class="header-container">
+      <div class="logo">
+        <h1>视频管理系统</h1>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="搜索视频...">
+        <button id="search-btn">搜索</button>
+      </div>
+      <div class="header-actions">
+        <button class="notification-btn" id="notification-btn" title="通知" style="display: none;">
+          <span class="icon">NTF</span>
+          <span class="badge" id="notification-badge" style="display: none;">0</span>
+        </button>
+        <button class="theme-toggle" id="theme-toggle" title="切换主题">
+          <span class="theme-icon">☾</span>
+        </button>
+        <button class="btn-upload" id="upload-btn">
+          <span>+</span> 上传视频
+        </button>
+        <div class="user-menu" id="user-menu" style="display: none;">
+          <img src="/assets/images/default-avatar.svg" alt="用户头像" class="avatar" id="user-avatar">
+          <div class="dropdown">
+            <a href="/pages/user-center.html">个人中心</a>
+            <a href="#" id="logout-btn">退出登录</a>
+          </div>
+        </div>
+        <div class="auth-buttons" id="auth-buttons" style="display: none;">
+          <button class="btn-login" id="login-btn">登录</button>
+          <button class="btn-register" id="register-btn">注册</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="main-container">
+    <!-- 系统通知 -->
+    <div class="system-notice" id="system-notice" style="display: none;">
+      <span class="notice-icon">!</span>
+      <span class="notice-text" id="notice-text">后端未连接</span>
+    </div>
+
+    <!-- 排序筛选 -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">排序：</span>
+        <button class="sort-btn active" data-sort="latest">最新发布</button>
+        <button class="sort-btn" data-sort="hot">最热</button>
+        <button class="sort-btn" data-sort="like">最多点赞</button>
+      </div>
+    </div>
+
+    <!-- 视频列表 -->
+    <div class="video-grid" id="video-list"></div>
+
+    <!-- 加载更多 -->
+    <div class="load-more" id="load-more">
+      <button id="load-more-btn">加载更多</button>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <p>&copy; 2026 视频管理系统。All rights reserved.</p>
+  </footer>
+</body>
+</html>
