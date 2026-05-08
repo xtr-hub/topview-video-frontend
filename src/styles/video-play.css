@@ -3,7 +3,7 @@
     max-width: 1200px;
     display: grid;
     grid-template-columns: 1fr 340px;
-    gap: 24px;
+    gap: var(--space-xl);
 }
 
 /* 视频播放器 */
@@ -11,7 +11,8 @@
     background: #000;
     border-radius: var(--radius-lg);
     overflow: hidden;
-    margin-bottom: 16px;
+    margin-bottom: var(--space-md);
+    box-shadow: var(--shadow-lg);
 }
 
 #video-player {
@@ -24,91 +25,108 @@
 .video-info {
     background: var(--bg-primary);
     border-radius: var(--radius-lg);
-    padding: 20px;
+    padding: var(--space-xl);
     box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
 }
 
 .video-title {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 12px;
+    margin-bottom: var(--space-md);
+    letter-spacing: -0.01em;
+    line-height: 1.35;
 }
 
 /* 作者信息 */
 .author-info {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-md);
     border-bottom: 1px solid var(--border-color);
 }
 
 .author-avatar {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     object-fit: cover;
+    border: 2px solid var(--border-color);
+    transition: border-color var(--duration) var(--ease);
+}
+
+.author-info:hover .author-avatar {
+    border-color: var(--primary-color);
 }
 
 .author-name {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-primary);
 }
 
 .follow-btn {
-    padding: 6px 16px;
+    padding: 6px 18px;
     background: var(--primary-color);
     color: white;
     border: none;
     border-radius: var(--radius-md);
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--duration) var(--ease);
+    margin-left: auto;
 }
 
 .follow-btn:hover {
     background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
 }
 
 .follow-btn.active {
-    background: var(--text-muted);
-    color: var(--text-primary);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
 }
 
 .video-meta {
     display: flex;
-    gap: 16px;
+    gap: var(--space-xl);
     font-size: 13px;
     color: var(--text-muted);
-    margin-bottom: 16px;
-    padding-bottom: 16px;
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-xl);
     border-bottom: 1px solid var(--border-color);
 }
 
 .video-actions {
     display: flex;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
 }
 
 .action-btn {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 10px 16px;
+    padding: 10px 18px;
     background: var(--bg-secondary);
     color: var(--text-secondary);
     border-radius: var(--radius-md);
     font-size: 14px;
-    transition: all 0.2s;
+    font-weight: 500;
+    transition: all var(--duration) var(--ease);
+    border: 1px solid transparent;
 }
 
 .action-btn:hover {
-    background: var(--primary-color);
-    color: white;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    border-color: rgba(79, 110, 247, 0.2);
 }
 
 .action-btn.active {
@@ -131,38 +149,38 @@
 
 /* 优惠券区域 */
 .coupon-section {
-    margin-top: 20px;
-    padding-top: 20px;
+    margin-top: var(--space-xl);
+    padding-top: var(--space-xl);
     border-top: 1px solid var(--border-color);
 }
 
 .coupon-title {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 16px;
+    margin-bottom: var(--space-xl);
 }
 
 .coupon-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-md);
 }
 
 .coupon-item {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 16px;
-    background: linear-gradient(135deg, #fff5f5 0%, #fff0f0 100%);
-    border: 1px solid #ffd7d7;
+    gap: var(--space-xl);
+    padding: var(--space-lg);
+    background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+    border: 1px solid rgba(239, 68, 68, 0.15);
     border-radius: var(--radius-md);
-    transition: all 0.2s;
+    transition: all var(--duration) var(--ease);
 }
 
 [data-theme="dark"] .coupon-item {
-    background: linear-gradient(135deg, #2a1a1a 0%, #241414 100%);
-    border-color: #3a2020;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.04) 100%);
+    border-color: rgba(239, 68, 68, 0.2);
 }
 
 .coupon-item.grabbed {
@@ -175,16 +193,18 @@
     align-items: center;
     justify-content: center;
     min-width: 90px;
-    padding: 12px;
-    background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+    padding: var(--space-md);
+    background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
     border-radius: var(--radius-md);
     color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
 }
 
 .coupon-discount {
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 
 .coupon-condition {
@@ -200,40 +220,40 @@
 
 .coupon-name {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 6px;
+    margin-bottom: var(--space-sm);
 }
 
 .coupon-stock {
     font-size: 12px;
     color: var(--text-muted);
-    margin-bottom: 6px;
+    margin-bottom: var(--space-sm);
 }
 
 .coupon-stock .sold-out {
-    color: #ff4d4f;
-    font-weight: 500;
+    color: #ef4444;
+    font-weight: 600;
 }
 
 .coupon-progress {
     width: 100%;
     height: 6px;
-    background: #ffe0e0;
+    background: rgba(239, 68, 68, 0.12);
     border-radius: 3px;
     overflow: hidden;
-    margin-bottom: 6px;
+    margin-bottom: var(--space-sm);
 }
 
 [data-theme="dark"] .coupon-progress {
-    background: #3a2020;
+    background: rgba(239, 68, 68, 0.15);
 }
 
 .coupon-progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, #ff4d4f, #ff7875);
+    background: linear-gradient(90deg, #ef4444, #f87171);
     border-radius: 3px;
-    transition: width 0.3s;
+    transition: width 0.3s var(--ease);
 }
 
 .coupon-expire {
@@ -246,21 +266,21 @@
 }
 
 .grab-btn {
-    padding: 10px 20px;
-    background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
     color: white;
     border: none;
     border-radius: var(--radius-md);
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--duration) var(--ease);
     white-space: nowrap;
 }
 
 .grab-btn:hover:not([disabled]) {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(255, 77, 79, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
 }
 
 .grab-btn.grabbed,
@@ -268,6 +288,7 @@
     background: var(--bg-secondary);
     color: var(--text-muted);
     cursor: not-allowed;
+    box-shadow: none;
 }
 
 @media (max-width: 768px) {
@@ -278,7 +299,7 @@
 
     .coupon-left {
         flex-direction: row;
-        gap: 8px;
+        gap: var(--space-sm);
     }
 
     .coupon-action {
@@ -290,64 +311,74 @@
 .comment-section {
     background: var(--bg-primary);
     border-radius: var(--radius-lg);
-    padding: 20px;
+    padding: var(--space-xl);
     box-shadow: var(--shadow-sm);
-    margin-top: 16px;
+    margin-top: var(--space-md);
+    border: 1px solid var(--border-color);
 }
 
 .comment-section h3 {
     font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 16px;
+    font-weight: 700;
+    margin-bottom: var(--space-xl);
 }
 
 .comment-input-wrapper {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-xl);
 }
 
 .comment-input-wrapper textarea {
     width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border-color);
+    padding: var(--space-md);
+    border: 1.5px solid var(--border-color);
     border-radius: var(--radius-md);
     resize: vertical;
-    margin-bottom: 12px;
-    transition: all 0.2s;
+    margin-bottom: var(--space-md);
+    transition: all var(--duration) var(--ease);
+    background: var(--bg-secondary);
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .comment-input-wrapper textarea:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(0, 161, 214, 0.1);
+    box-shadow: 0 0 0 3px var(--primary-ghost);
+    background: var(--bg-primary);
 }
 
 .comment-input-wrapper button {
-    padding: 10px 24px;
+    padding: 10px 28px;
     background: var(--primary-color);
     color: white;
     border-radius: var(--radius-md);
-    font-weight: 500;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all var(--duration) var(--ease);
 }
 
 .comment-input-wrapper button:hover {
     background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
 }
 
 /* 评论列表 */
 .comment-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-xl);
 }
 
 .comment-item {
     display: flex;
-    gap: 12px;
-    padding-bottom: 16px;
+    gap: var(--space-md);
+    padding-bottom: var(--space-xl);
     border-bottom: 1px solid var(--border-color);
 }
 
 .comment-item:last-child {
     border-bottom: none;
+    padding-bottom: 0;
 }
 
 .comment-avatar {
@@ -355,6 +386,12 @@
     height: 40px;
     border-radius: 50%;
     flex-shrink: 0;
+    border: 2px solid var(--border-color);
+    transition: border-color var(--duration) var(--ease);
+}
+
+.comment-item:hover .comment-avatar {
+    border-color: var(--primary-color);
 }
 
 .comment-content {
@@ -365,12 +402,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-sm);
 }
 
 .comment-author {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-primary);
+    font-size: 14px;
 }
 
 .comment-time {
@@ -381,13 +419,13 @@
 .comment-text {
     font-size: 14px;
     color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 8px;
+    line-height: 1.65;
+    margin-bottom: var(--space-sm);
 }
 
 .comment-actions {
     display: flex;
-    gap: 16px;
+    gap: var(--space-xl);
 }
 
 .comment-action {
@@ -397,6 +435,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    font-weight: 500;
+    transition: color var(--duration) var(--ease);
 }
 
 .comment-action:hover {
@@ -407,35 +447,35 @@
 .recommended-videos {
     background: var(--bg-primary);
     border-radius: var(--radius-lg);
-    padding: 16px;
+    padding: var(--space-lg);
     box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
     height: fit-content;
 }
 
 .recommended-videos h3 {
     font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 16px;
+    font-weight: 700;
+    margin-bottom: var(--space-xl);
 }
 
 .recommended-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-md);
 }
 
 .recommended-item {
     display: flex;
-    gap: 12px;
+    gap: var(--space-md);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--duration) var(--ease);
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
 }
 
 .recommended-item:hover {
     background: var(--bg-secondary);
-    border-radius: var(--radius-md);
-    padding: 8px;
-    margin: -8px;
 }
 
 .recommended-cover {
@@ -444,6 +484,11 @@
     border-radius: var(--radius-sm);
     object-fit: cover;
     flex-shrink: 0;
+    transition: transform var(--duration) var(--ease);
+}
+
+.recommended-item:hover .recommended-cover {
+    transform: scale(1.03);
 }
 
 .recommended-info {
@@ -453,9 +498,9 @@
 
 .recommended-title {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 6px;
+    margin-bottom: var(--space-sm);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -486,151 +531,7 @@
 
     .action-btn {
         flex: 1;
-        min-width: calc(50% - 6px);
+        min-width: calc(50% - var(--space-sm));
         justify-content: center;
     }
-}
-
-/* 通知按钮 */
-.notification-btn {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-md);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.notification-btn:hover {
-    background: var(--bg-secondary);
-}
-
-.notification-btn .icon {
-    font-size: 18px;
-}
-
-.notification-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    background: #e53935;
-    color: white;
-    border-radius: 8px;
-    font-size: 10px;
-    line-height: 16px;
-    text-align: center;
-}
-
-/* 通知下拉面板 */
-.notification-dropdown {
-    position: fixed;
-    top: 60px;
-    right: 20px;
-    width: 360px;
-    max-height: 500px;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-    z-index: 1000;
-    overflow-y: auto;
-}
-
-.notification-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.notification-header h4 {
-    margin: 0;
-    font-size: 15px;
-    color: var(--text-primary);
-}
-
-.mark-all-read {
-    padding: 4px 10px;
-    background: transparent;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-
-.mark-all-read:hover {
-    color: var(--primary-color);
-    border-color: var(--primary-color);
-}
-
-.notification-list {
-    padding: 8px 0;
-}
-
-.notification-item {
-    display: flex;
-    gap: 10px;
-    padding: 12px 16px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.notification-item:hover {
-    background: var(--bg-secondary);
-}
-
-.notification-item.unread {
-    background: rgba(0, 161, 214, 0.05);
-}
-
-.notification-item.unread:hover {
-    background: rgba(0, 161, 214, 0.1);
-}
-
-.notification-icon {
-    font-size: 20px;
-    flex-shrink: 0;
-}
-
-.notification-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.notification-title {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-primary);
-    margin-bottom: 4px;
-}
-
-.notification-text {
-    font-size: 12px;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 4px;
-}
-
-.notification-time {
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
-.empty-notification {
-    padding: 40px 16px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 14px;
 }

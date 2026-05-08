@@ -1,8 +1,8 @@
 # 依赖
 node_modules/
 
-# 构建产物（如需版本控制可移除此行）
-html/
+# 构建产物
+dist/
 
 # 环境变量
 .env
@@ -22,12 +22,12 @@ Thumbs.db
 desktop.ini
 
 # Nginx 运行时
-logs/
-temp/
-nginx.pid
+server/logs/
+server/temp/
+server/nginx.pid
 
 # Nginx 二进制（体积大，建议单独管理）
-nginx.exe
+server/nginx.exe
 
 # Claude Code 配置
 .claude/

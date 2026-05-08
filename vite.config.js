@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: 'src',
   build: {
-    outDir: '../html',
+    outDir: '../dist',
     emptyOutDir: true,
     rollupOptions: {
       input: {
@@ -12,6 +12,7 @@ export default defineConfig({
         'video-upload': 'src/pages/video-upload.html',
         'user-center': 'src/pages/user-center.html',
         'video-play': 'src/pages/video-play.html',
+        admin: 'src/pages/admin.html',
       },
     },
   },
@@ -21,6 +22,7 @@ export default defineConfig({
     proxy: {
       '/api': 'http://localhost:8086',
       '/user': 'http://localhost:8086',
+      '/uploads': 'http://localhost:8086',
     },
   },
 });

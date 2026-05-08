@@ -1,7 +1,7 @@
 import './lib/api.js';
 import './lib/common.js';
 import './style.css';
-import './pages-css/home.css';
+import './styles/home.css';
 
 let currentPage = 1;
 const pageSize = 12;
