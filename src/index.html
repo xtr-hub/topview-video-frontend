@@ -6,8 +6,8 @@
   <title>视频管理系统</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/styles/home.css">
-  <!-- 主题+排序防闪烁：在渲染前应用已保存的状态 -->
-  <script>(function(){var t=localStorage.getItem('video_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');var s=sessionStorage.getItem('video_sort');if(s&&s!=='latest'){var style=document.createElement('style');style.textContent='.sort-btn[data-sort="'+s+'"]{background:var(--primary-color)!important;color:#fff!important}.sort-btn[data-sort="latest"].active{background:var(--bg-secondary)!important;color:var(--text-secondary)!important}';document.head.appendChild(style)}})();</script>
+  <!-- 主题防闪烁：在渲染前应用已保存的主题 -->
+  <script>(function(){var t=localStorage.getItem('video_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')})();</script>
   <script type="module" src="/main.js"></script>
 </head>
 <body>
