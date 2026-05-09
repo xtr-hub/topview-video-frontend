@@ -42,9 +42,9 @@ function renderUserInfo(userInfo) {
 
   const avatarSrc = userInfo.image || Common.loadDefaultAvatar();
   const profileAvatar = document.getElementById('profile-avatar');
-  if (profileAvatar) profileAvatar.src = avatarSrc;
+  if (profileAvatar) { profileAvatar.src = avatarSrc; profileAvatar.onerror = () => { this.src = Common.loadDefaultAvatar(); }; }
   const userAvatar = document.getElementById('user-avatar');
-  if (userAvatar) userAvatar.src = avatarSrc;
+  if (userAvatar) { userAvatar.src = avatarSrc; userAvatar.onerror = () => { this.src = Common.loadDefaultAvatar(); }; }
 }
 
 function initTabs() {
@@ -125,7 +125,7 @@ async function loadHistory() {
 function renderVideoList(container, videos) {
   const html = videos.map(video => `
     <div class="user-video-item" data-video-id="${video.id}">
-      <img src="${video.video_cover || Common.loadDefaultCover()}" alt="${Common.escapeHtml(video.video_name || '')}" class="user-video-cover">
+      <img src="${video.video_cover || Common.loadDefaultCover()}" alt="${Common.escapeHtml(video.video_name || '')}" class="user-video-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="user-video-info">
         <h4 class="user-video-title">${Common.escapeHtml(video.video_name || '未知标题')}</h4>
         <div class="user-video-meta">
@@ -203,6 +203,9 @@ function initSettingsForm() {
       Common.showError('密码至少需要 6 位');
       return;
     }
+    const submitBtn = form.querySelector('.btn-submit');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '保存中...';
     try {
       const data = {};
       if (username) data.username = username;
@@ -213,6 +216,9 @@ function initSettingsForm() {
       }
     } catch (error) {
       Common.showError(error.message || '保存失败');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '保存修改';
     }
   });
 }
@@ -294,7 +300,7 @@ async function loadFollowers() {
 function renderUserList(container, users, action) {
   const html = users.map(user => `
     <div class="user-item" data-user-id="${user.id}">
-      <img src="${user.image || Common.loadDefaultAvatar()}" alt="" class="user-item-avatar">
+      <img src="${user.image || Common.loadDefaultAvatar()}" alt="" class="user-item-avatar" onerror="this.src='${Common.loadDefaultAvatar()}'">
       <div class="user-item-info">
         <h4 class="user-item-name">${Common.escapeHtml(user.username)}</h4>
         <div class="user-item-meta">

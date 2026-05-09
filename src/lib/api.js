@@ -7,6 +7,27 @@ const API_BASE_URL = '';
 const TOKEN_KEY = 'video_management_token';
 const USER_INFO_KEY = 'video_management_user_info';
 
+// 将后端返回的时间数组 [year, month, day, hour, minute, second] 转为 ISO 字符串
+function normalizeDates(obj) {
+  if (!obj || typeof obj !== 'object') return;
+  if (Array.isArray(obj)) {
+    if (obj.length === 6 && obj.every(v => typeof v === 'number')) {
+      const [y, m, d, h, min, s] = obj;
+      return new Date(y, m - 1, d, h, min, s).toISOString();
+    }
+    obj.forEach(item => normalizeDates(item));
+    return;
+  }
+  for (const key in obj) {
+    if (key.endsWith('_time') && Array.isArray(obj[key])) {
+      const [y, m, d, h, min, s] = obj[key];
+      obj[key] = new Date(y, m - 1, d, h, min, s).toISOString();
+    } else if (typeof obj[key] === 'object') {
+      normalizeDates(obj[key]);
+    }
+  }
+}
+
 // ==================== 存储 ====================
 
 function getToken() {
@@ -78,6 +99,8 @@ async function request(url, options = {}) {
 
     const data = await response.json();
     if (data.code === 0) throw new Error(data.msg || '请求失败');
+    // 处理后端时间字段数组格式 [year, month, day, hour, minute, second]
+    normalizeDates(data);
     // 自动归一化 MyBatis-Plus 分页格式
     if (data.data && typeof data.data === 'object' && 'records' in data.data) {
       const page = data.data;
@@ -181,7 +204,7 @@ async function uploadVideo(file, video_name, video_cover = null, remark = '', on
       try {
         const data = JSON.parse(xhr.responseText);
         if (data.code === 0) reject(new Error(data.msg || '上传失败'));
-        else resolve(data);
+        else { normalizeDates(data); resolve(data); }
       } catch (e) { reject(e); }
     };
 

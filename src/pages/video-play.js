@@ -83,7 +83,7 @@ function renderAuthorInfo(video) {
   }
 
   authorInfo.style.display = 'flex';
-  if (video.user_image) authorAvatar.src = video.user_image;
+  if (video.user_image) { authorAvatar.src = video.user_image; authorAvatar.onerror = () => { this.src = Common.loadDefaultAvatar(); }; }
   authorName.textContent = video.username;
 
   const currentUser = API.getUserInfo();
@@ -316,7 +316,7 @@ function loadRecommendedVideos() {
 
   container.innerHTML = mockVideos.map(video => `
     <div class="recommended-item" data-video-id="${video.id}">
-      <img src="${video.video_cover}" alt="" class="recommended-cover">
+      <img src="${video.video_cover}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="recommended-info">
         <h4 class="recommended-title">${Common.escapeHtml(video.video_name)}</h4>
         <span class="recommended-author">${Common.escapeHtml(video.username)}</span>

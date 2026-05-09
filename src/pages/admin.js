@@ -82,7 +82,7 @@ async function loadVideoReview() {
     tbody.innerHTML = videos.map(v => `
       <tr data-video-id="${v.id}">
         <td>${v.id}</td>
-        <td><img src="${v.video_cover || Common.loadDefaultCover()}" class="table-cover" alt=""></td>
+        <td><img src="${v.video_cover || Common.loadDefaultCover()}" class="table-cover" alt="" onerror="this.src='${Common.loadDefaultCover()}'"></td>
         <td>${Common.escapeHtml(v.video_name || '未知')}</td>
         <td>${Common.escapeHtml(v.username || '未知')}</td>
         <td>${statusLabel(v.status)}</td>

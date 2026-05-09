@@ -319,3 +319,19 @@ document.addEventListener('click', function (e) {
     dropdown.style.display = 'none';
   }
 });
+
+// ==================== 回到顶部 ====================
+
+(function initBackToTop() {
+  const btn = document.createElement('button');
+  btn.className = 'back-to-top';
+  btn.innerHTML = '&#x2191;';
+  btn.title = '回到顶部';
+  document.body.appendChild(btn);
+
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('visible', window.scrollY > 600);
+  }, { passive: true });
+
+  btn.addEventListener('click', Common.scrollToTop);
+})();

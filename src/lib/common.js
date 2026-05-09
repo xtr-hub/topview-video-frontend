@@ -5,37 +5,102 @@
 
 // ==================== Toast 提示 ====================
 
-function showToast(message, type = 'info', duration = 3000) {
-  const existing = document.getElementById('toast');
-  if (existing) existing.remove();
+const MAX_TOASTS = 3;
+let toastQueue = [];
+let toastIdCounter = 0;
 
+function showToast(message, type = 'info', duration = 3000) {
+  // 最多同时显示 3 条
+  if (toastQueue.length >= MAX_TOASTS) {
+    const oldest = toastQueue.shift();
+    if (oldest && oldest.el) {
+      oldest.el.remove();
+    }
+  }
+
+  const id = `toast-${++toastIdCounter}`;
   const toast = document.createElement('div');
-  toast.id = 'toast';
-  toast.className = `toast toast-${type}`;
-  toast.textContent = message;
+  toast.id = id;
   toast.style.cssText = `
     position: fixed;
-    top: 20px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 12px 24px;
-    border-radius: 8px;
+    padding: 12px 36px 12px 24px;
+    border-radius: 10px;
     background: ${getToastBackground(type)};
     color: white;
     font-size: 14px;
     z-index: 9999;
     animation: toastSlideDown 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
     max-width: 90%;
     text-align: center;
+    cursor: default;
+    white-space: nowrap;
   `;
 
-  document.body.appendChild(toast);
+  // 计算 top 位置
+  const topOffset = 20;
+  const gap = 10;
+  let currentTop = topOffset;
+  for (const t of toastQueue) {
+    if (t.el && t.el.offsetParent !== null) {
+      currentTop += t.el.offsetHeight + gap;
+    }
+  }
+  toast.style.top = `${currentTop}px`;
 
-  setTimeout(() => {
+  // 关闭按钮
+  const closeBtn = document.createElement('span');
+  closeBtn.innerHTML = '&#x2715;';
+  closeBtn.style.cssText = `
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    font-size: 14px;
+    opacity: 0.7;
+    cursor: pointer;
+    line-height: 1;
+  `;
+  closeBtn.addEventListener('click', () => removeToast(id));
+  closeBtn.addEventListener('mouseenter', () => { closeBtn.style.opacity = '1'; });
+  closeBtn.addEventListener('mouseleave', () => { closeBtn.style.opacity = '0.7'; });
+
+  toast.textContent = message;
+  toast.appendChild(closeBtn);
+
+  document.body.appendChild(toast);
+  const entry = { id, el: toast };
+  toastQueue.push(entry);
+
+  if (duration > 0) {
+    setTimeout(() => removeToast(id), duration);
+  }
+}
+
+function removeToast(id) {
+  const idx = toastQueue.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  const toast = toastQueue[idx].el;
+  if (toast && toast.parentElement) {
     toast.style.animation = 'toastSlideUp 0.3s ease';
     setTimeout(() => toast.remove(), 300);
-  }, duration);
+  }
+  toastQueue.splice(idx, 1);
+  // 重新排列剩余 toast
+  repositionToasts();
+}
+
+function repositionToasts() {
+  let top = 20;
+  const gap = 10;
+  for (const t of toastQueue) {
+    if (t.el && t.el.parentElement) {
+      t.el.style.top = `${top}px`;
+      top += t.el.offsetHeight + gap;
+    }
+  }
 }
 
 function getToastBackground(type) {
@@ -179,9 +244,7 @@ function formatDuration(seconds) {
 
 function escapeHtml(str) {
   if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
 // ==================== 函数工具 ====================
@@ -273,7 +336,7 @@ function createVideoCard(video) {
   return `
     <div class="video-card" data-video-id="${video.id}">
       <div class="video-cover">
-        <img src="${cover}" alt="${escapeHtml(title)}" onerror="this.src='${loadDefaultCover()}'">
+        <img src="${cover}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='${loadDefaultCover()}'">
         ${duration ? `<span class="video-duration">${formatDuration(duration)}</span>` : ''}
       </div>
       <div class="video-info">

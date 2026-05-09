@@ -71,12 +71,18 @@ function initPhoneLogin() {
     if (!phone || !Common.validatePhone(phone)) { Common.showToast('请输入正确的手机号', 'error'); return; }
     if (!code) { Common.showToast('请输入验证码', 'error'); return; }
 
+    const submitBtn = form.querySelector('.submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '登录中...';
+
     try {
       await API.loginByPhone(phone, code, password);
       Common.showToast('登录成功', 'success');
       setTimeout(() => { window.location.href = '/index.html'; }, 500);
     } catch (error) {
       Common.showToast(error.message, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '登录';
     }
   });
 }
@@ -93,12 +99,18 @@ function initUsernameLogin() {
     if (!username) { Common.showToast('请输入用户名', 'error'); return; }
     if (!password) { Common.showToast('请输入密码', 'error'); return; }
 
+    const submitBtn = form.querySelector('.submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '登录中...';
+
     try {
       await API.loginByUsername(username, password);
       Common.showToast('登录成功', 'success');
       setTimeout(() => { window.location.href = '/index.html'; }, 500);
     } catch (error) {
       Common.showToast(error.message, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '登录';
     }
   });
 }
@@ -119,6 +131,10 @@ function initRegister() {
     if (!username) { Common.showToast('请输入用户名', 'error'); return; }
     if (!Common.validatePassword(password)) { Common.showToast('密码至少需要 6 位', 'error'); return; }
 
+    const submitBtn = form.querySelector('.submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '注册中...';
+
     try {
       // v2.0 注册通过手机号登录接口自动完成，传入 password 即可自动注册新用户
       await API.loginByPhone(phone, code, password);
@@ -126,6 +142,8 @@ function initRegister() {
       setTimeout(() => { window.location.href = '/index.html'; }, 500);
     } catch (error) {
       Common.showToast(error.message, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '注册并登录';
     }
   });
 }
