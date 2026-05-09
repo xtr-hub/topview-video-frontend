@@ -79,10 +79,13 @@ async function loadVideoReview() {
       return;
     }
 
-    tbody.innerHTML = videos.map(v => `
+    tbody.innerHTML = videos.map(v => {
+      const cover = v.video_cover || Common.loadDefaultCover();
+      const safeCover = cover.toLowerCase().endsWith('.heic') ? Common.loadDefaultCover() : cover;
+      return `
       <tr data-video-id="${v.id}">
         <td>${v.id}</td>
-        <td><img src="${v.video_cover || Common.loadDefaultCover()}" class="table-cover" alt="" onerror="this.src='${Common.loadDefaultCover()}'"></td>
+        <td><img src="${safeCover}" class="table-cover" alt="" onerror="this.src='${Common.loadDefaultCover()}'"></td>
         <td>${Common.escapeHtml(v.video_name || '未知')}</td>
         <td>${Common.escapeHtml(v.username || '未知')}</td>
         <td>${statusLabel(v.status)}</td>
@@ -96,7 +99,8 @@ async function loadVideoReview() {
           <button class="btn-delete" data-action="delete" data-id="${v.id}">删除</button>
         </td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
 
     tbody.querySelectorAll('[data-action]').forEach(btn => {
       btn.addEventListener('click', handleVideoAction);
@@ -126,6 +130,7 @@ function handleVideoAction(e) {
       try {
         await API.deleteVideo(videoId);
         Common.showSuccess('删除成功');
+        loadStats();
         loadVideoReview();
       } catch (error) { Common.showError(error.message || '删除失败'); }
     });
@@ -138,6 +143,7 @@ async function reviewVideo(videoId, status) {
     try {
       await API.reviewVideo(videoId, status);
       Common.showSuccess(status === 1 ? '审核通过' : '已下架');
+      loadStats();
       loadVideoReview();
     } catch (error) { Common.showError(error.message || '操作失败'); }
   });
@@ -270,6 +276,7 @@ function handleCommentAction(e) {
     try {
       await API.deleteComment(commentId);
       Common.showSuccess('删除成功');
+      loadStats();
       loadCommentManage();
     } catch (error) { Common.showError(error.message || '删除失败'); }
   });

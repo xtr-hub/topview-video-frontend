@@ -6,6 +6,7 @@ let currentVideoUserId = null;
 let isLiked = false;
 let isFavorited = false;
 let isFollowing = false;
+let actionInProgress = false;
 
 document.addEventListener('DOMContentLoaded', function () {
   Common.initTheme();
@@ -46,18 +47,22 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 async function loadVideoDetail() {
+  Common.showLoading('加载视频中...');
   try {
     const result = await API.getVideoDetail(currentVideoId);
     const video = result.data || {};
     renderVideoDetail(video);
     API.increasePlayCount(currentVideoId).catch(() => {});
 
-    if (video.is_liked !== undefined) { isLiked = video.is_liked; }
+    if (video.is_like !== undefined) { isLiked = video.is_like; }
     if (video.is_collected !== undefined) { isFavorited = video.is_collected; }
 
     loadCoupons();
   } catch {
-    loadMockVideoDetail();
+    Common.showError('视频加载失败');
+    setTimeout(() => { window.location.href = '/index.html'; }, 1500);
+  } finally {
+    Common.hideLoading();
   }
 }
 
@@ -93,7 +98,7 @@ function renderAuthorInfo(video) {
 
   authorInfo.style.display = 'flex';
   if (video.user_image) { authorAvatar.src = video.user_image; authorAvatar.onerror = () => { this.src = Common.loadDefaultAvatar(); }; }
-  authorName.textContent = video.username;
+  authorName.textContent = video.username || '未知用户';
 
   const currentUser = API.getUserInfo();
   if (API.isLoggedIn() && currentUser && currentUser.id !== video.user_id) {
@@ -125,54 +130,51 @@ function updateFollowButton() {
   }
 }
 
-function loadMockVideoDetail() {
-  renderVideoDetail({
-    video_name: '模拟视频标题 - 这是一个测试视频',
-    video: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    play_count: Math.floor(Math.random() * 100000),
-    liked_count: Math.floor(Math.random() * 10000),
-    collection_count: Math.floor(Math.random() * 1000),
-    comments_count: Math.floor(Math.random() * 100),
-    create_time: new Date().toISOString(),
-    remark: '这是一个模拟的视频描述信息。',
-  });
-}
-
 function initActions() {
   document.getElementById('like-btn').addEventListener('click', async function () {
     if (!API.isLoggedIn()) { Common.goToLogin(); return; }
+    if (actionInProgress) return;
+    actionInProgress = true;
+    const btn = this;
+    btn.classList.add('loading');
     try {
       if (isLiked) {
         await API.unlikeVideo(currentVideoId);
         isLiked = false;
-        this.classList.remove('active');
+        btn.classList.remove('active');
         Common.showSuccess('已取消点赞');
       } else {
         await API.likeVideo(currentVideoId);
         isLiked = true;
-        this.classList.add('active');
+        btn.classList.add('active');
         Common.showSuccess('点赞成功');
       }
       updateLikeCount();
     } catch (error) { Common.showError(error.message || '操作失败'); }
+    finally { actionInProgress = false; btn.classList.remove('loading'); }
   });
 
   document.getElementById('favorite-btn').addEventListener('click', async function () {
     if (!API.isLoggedIn()) { Common.goToLogin(); return; }
+    if (actionInProgress) return;
+    actionInProgress = true;
+    const btn = this;
+    btn.classList.add('loading');
     try {
       if (isFavorited) {
         await API.unfavoriteVideo(currentVideoId);
         isFavorited = false;
-        this.classList.remove('active');
+        btn.classList.remove('active');
         Common.showSuccess('已取消收藏');
       } else {
         await API.favoriteVideo(currentVideoId);
         isFavorited = true;
-        this.classList.add('active');
+        btn.classList.add('active');
         Common.showSuccess('收藏成功');
       }
       updateFavoriteCount();
     } catch (error) { Common.showError(error.message || '操作失败'); }
+    finally { actionInProgress = false; btn.classList.remove('loading'); }
   });
 
   document.getElementById('share-btn').addEventListener('click', function () {
@@ -227,8 +229,40 @@ async function loadComments() {
     }
     renderComments(comments);
   } catch {
-    loadMockComments(container);
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">评论加载失败</div></div>';
   }
+}
+
+function showReplyModal(commentId, authorName, callback) {
+  const el = document.createElement('div');
+  el.id = 'reply-modal';
+  el.innerHTML = `
+    <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10000;">
+      <div style="background:var(--bg-primary,#fff);padding:24px;border-radius:10px;min-width:340px;max-width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+        <div style="font-size:16px;font-weight:600;margin-bottom:12px;color:var(--text-primary,#333);">回复 @${Common.escapeHtml(authorName)}</div>
+        <textarea id="reply-input" style="width:100%;min-height:80px;padding:10px;border:1px solid var(--border-color,#ddd);border-radius:6px;font-size:14px;resize:vertical;box-sizing:border-box;background:var(--bg-secondary,#f5f5f5);color:var(--text-primary,#333);" placeholder="请输入回复内容"></textarea>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+          <button id="reply-cancel" style="padding:8px 20px;border:1px solid var(--border-color,#ddd);background:var(--bg-secondary,#f5f5f5);color:var(--text-primary,#333);border-radius:6px;cursor:pointer;font-size:14px;">取消</button>
+          <button id="reply-submit" style="padding:8px 20px;border:none;background:var(--primary-color,#4f6ef7);color:#fff;border-radius:6px;cursor:pointer;font-size:14px;">发送</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+
+  document.getElementById('reply-cancel').onclick = () => el.remove();
+  document.getElementById('reply-submit').onclick = () => {
+    const content = document.getElementById('reply-input').value.trim();
+    if (!content) { Common.showWarning('请输入回复内容'); return; }
+    el.remove();
+    callback(content);
+  };
+  document.getElementById('reply-input').focus();
+  document.getElementById('reply-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      document.getElementById('reply-submit').click();
+    }
+  });
 }
 
 function renderComments(comments) {
@@ -244,7 +278,7 @@ function renderComments(comments) {
         <div class="comment-text">${Common.escapeHtml(comment.content)}</div>
         <div class="comment-actions">
           <span class="comment-action like-btn" data-comment-id="${comment.id}">👍 ${comment.liked_count || 0}</span>
-          <span class="comment-action reply-btn" data-comment-id="${comment.id}">回复</span>
+          <span class="comment-action reply-btn" data-comment-id="${comment.id}" data-username="${Common.escapeHtml(comment.username || '未知用户')}">回复</span>
         </div>
       </div>
     </div>
@@ -267,31 +301,20 @@ function renderComments(comments) {
   });
 
   container.querySelectorAll('.reply-btn').forEach(btn => {
-    btn.addEventListener('click', async function (e) {
+    btn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (!API.isLoggedIn()) { Common.goToLogin(); return; }
       const commentId = this.dataset.commentId;
-      const content = prompt('请输入回复内容：');
-      if (!content) return;
-      try {
-        await API.replyComment(currentVideoId, content, commentId);
-        Common.showSuccess('回复成功');
-        loadComments();
-      } catch (error) { Common.showError(error.message || '回复失败'); }
+      const username = this.dataset.username;
+      showReplyModal(commentId, username, async (content) => {
+        try {
+          await API.replyComment(currentVideoId, content, commentId);
+          Common.showSuccess('回复成功');
+          loadComments();
+        } catch (error) { Common.showError(error.message || '回复失败'); }
+      });
     });
   });
-}
-
-function loadMockComments(container) {
-  const mockComments = Array.from({ length: 5 }, (_, i) => ({
-    id: `comment_${i}`,
-    username: `用户${i + 1}`,
-    user_image: Common.loadDefaultAvatar(),
-    content: `这是第 ${i + 1} 条评论，视频很不错！`,
-    liked_count: Math.floor(Math.random() * 100),
-    create_time: new Date(Date.now() - Math.floor(Math.random() * 24 * 60 * 60 * 1000)).toISOString(),
-  }));
-  renderComments(mockComments);
 }
 
 const submitCommentBtn = document.getElementById('submit-comment');
@@ -302,6 +325,8 @@ if (submitCommentBtn) {
     const content = input.value.trim();
     if (!content) { Common.showWarning('请输入评论内容'); return; }
 
+    this.disabled = true;
+    this.textContent = '发送中...';
     try {
       await API.postComment(currentVideoId, content);
       Common.showSuccess('评论成功');
@@ -309,6 +334,9 @@ if (submitCommentBtn) {
       loadComments();
     } catch (error) {
       Common.showError(error.message || '评论失败');
+    } finally {
+      this.disabled = false;
+      this.textContent = '发表评论';
     }
   });
 }
@@ -330,15 +358,19 @@ async function loadRecommendedVideos() {
 
 function renderRecommended(videos) {
   const container = document.getElementById('recommended-list');
-  container.innerHTML = videos.map(video => `
+  container.innerHTML = videos.map(video => {
+    const cover = video.video_cover || Common.loadDefaultCover();
+    const safeCover = cover.toLowerCase().endsWith('.heic') ? Common.loadDefaultCover() : cover;
+    return `
     <div class="recommended-item" data-video-id="${video.id}">
-      <img src="${video.video_cover || Common.loadDefaultCover()}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
+      <img src="${safeCover}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="recommended-info">
         <h4 class="recommended-title">${Common.escapeHtml(video.video_name || '未知视频')}</h4>
         <span class="recommended-author">${Common.escapeHtml(video.username || '未知')}</span>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   container.querySelectorAll('.recommended-item').forEach(item => {
     item.addEventListener('click', function () {

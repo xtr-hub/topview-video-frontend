@@ -332,11 +332,13 @@ function createVideoCard(video) {
   const author = video.username || '未知作者';
   const playCount = formatPlayCount(video.play_count || 0);
   const duration = video.video_duration || 0;
+  // 浏览器不支持 HEIC 格式，回退到默认封面
+  const safeCover = cover.toLowerCase().endsWith('.heic') ? loadDefaultCover() : cover;
 
   return `
     <div class="video-card" data-video-id="${video.id}">
       <div class="video-cover">
-        <img src="${cover}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='${loadDefaultCover()}'">
+        <img src="${safeCover}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='${loadDefaultCover()}'">
         ${duration ? `<span class="video-duration">${formatDuration(duration)}</span>` : ''}
       </div>
       <div class="video-info">

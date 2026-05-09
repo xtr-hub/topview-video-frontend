@@ -143,7 +143,8 @@ async function loadVideoList() {
   } catch (error) {
     showSystemNotice();
     Common.showError(error.message || '加载失败');
-    loadMockVideos();
+    if (currentPage === 1) showEmptyState();
+    hasMore = false;
   } finally {
     isLoading = false;
     if (loadMoreBtn) loadMoreBtn.disabled = false;
@@ -159,10 +160,6 @@ function renderVideos(videos) {
       e.stopPropagation();
       const videoId = this.dataset.videoId;
       if (videoId) {
-        if (videoId.startsWith('mock_')) {
-          Common.showWarning('模拟数据无法播放，请连接后端查看真实视频');
-          return;
-        }
         window.location.href = `/pages/video-play.html?id=${videoId}`;
       }
     });
@@ -190,25 +187,6 @@ function hideSystemNotice() {
 
 const loadMoreBtn = document.getElementById('load-more-btn');
 if (loadMoreBtn) loadMoreBtn.addEventListener('click', loadVideoList);
-
-function generateMockVideos(count) {
-  const titles = ['精彩视频分享', '热门视频推荐', '原创视频作品', '经典视频合集', '最新视频发布', '优质视频内容'];
-  return Array.from({ length: count }, (_, i) => ({
-    id: `mock_${Date.now()}_${i}`,
-    video_name: titles[Math.floor(Math.random() * titles.length)] + ` #${i + 1}`,
-    video_cover: `https://picsum.photos/seed/${i + 1}/320/180`,
-    video_duration: Math.floor(Math.random() * 600) + 30,
-    play_count: Math.floor(Math.random() * 100000),
-    liked_count: Math.floor(Math.random() * 10000),
-    username: `用户${Math.floor(Math.random() * 1000)}`,
-    create_time: new Date(Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)).toISOString(),
-  }));
-}
-
-function loadMockVideos() {
-  renderVideos(generateMockVideos(12));
-  hasMore = true;
-}
 
 // ==================== 通知功能 ====================
 

@@ -678,6 +678,27 @@ input:focus, textarea:focus, select:focus {
     color: var(--text-muted);
 }
 
+.loading-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    position: relative;
+}
+
+.loading-state::after {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-left: 8px;
+    vertical-align: middle;
+    border: 2px solid var(--primary-ghost);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 0.8s linear infinite;
+}
+
 .empty-state-icon {
     font-size: 56px;
     margin-bottom: var(--space-lg);

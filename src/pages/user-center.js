@@ -40,6 +40,56 @@ async function loadUserInfo() {
   }
 }
 
+async function loadMyVideos() {
+  const container = document.getElementById('my-video-list');
+  container.innerHTML = '<div class="loading-state">加载中...</div>';
+  try {
+    const result = await API.getMyVideos({ page: 1, size: 10 });
+    const videos = result.data || [];
+    if (videos.length === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无视频</div></div>';
+      return;
+    }
+    renderVideoList(container, videos);
+  } catch (error) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">加载失败</div></div>';
+    Common.showError(error.message || '加载失败');
+  }
+}
+
+async function loadFavorites() {
+  const container = document.getElementById('favorite-list');
+  container.innerHTML = '<div class="loading-state">加载中...</div>';
+  try {
+    const result = await API.getMyFavorites({ page: 1, size: 10 });
+    const videos = result.data || [];
+    if (videos.length === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无收藏</div></div>';
+      return;
+    }
+    renderVideoList(container, videos);
+  } catch (error) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">加载失败</div></div>';
+    Common.showError(error.message || '加载失败');
+  }
+}
+
+async function loadHistory() {
+  const container = document.getElementById('history-list');
+  container.innerHTML = '<div class="loading-state">加载中...</div>';
+  try {
+    const result = await API.getWatchHistory({ page: 1, size: 20 });
+    const videos = result.data || [];
+    if (videos.length === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无观看历史</div></div>';
+      return;
+    }
+    renderVideoList(container, videos);
+  } catch {
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">加载失败</div></div>';
+  }
+}
+
 function renderUserInfo(userInfo) {
   document.getElementById('profile-username').textContent = userInfo.username || '未设置用户名';
   document.getElementById('profile-phone').textContent = userInfo.phone || '未绑定手机号';
@@ -82,57 +132,13 @@ function loadTabContent(tab) {
   }
 }
 
-async function loadMyVideos() {
-  const container = document.getElementById('my-video-list');
-  try {
-    const result = await API.getMyVideos({ page: 1, size: 10 });
-    const videos = result.data || [];
-    if (videos.length === 0) {
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无视频</div></div>';
-      return;
-    }
-    renderVideoList(container, videos);
-  } catch (error) {
-    Common.showError(error.message || '加载失败');
-    loadMockVideos(container, '我的视频');
-  }
-}
-
-async function loadFavorites() {
-  const container = document.getElementById('favorite-list');
-  try {
-    const result = await API.getMyFavorites({ page: 1, size: 10 });
-    const videos = result.data || [];
-    if (videos.length === 0) {
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无收藏</div></div>';
-      return;
-    }
-    renderVideoList(container, videos);
-  } catch (error) {
-    Common.showError(error.message || '加载失败');
-    loadMockVideos(container, '收藏');
-  }
-}
-
-async function loadHistory() {
-  const container = document.getElementById('history-list');
-  try {
-    const result = await API.getWatchHistory({ page: 1, size: 20 });
-    const videos = result.data || [];
-    if (videos.length === 0) {
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无观看历史</div></div>';
-      return;
-    }
-    renderVideoList(container, videos);
-  } catch {
-    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">暂无观看历史</div></div>';
-  }
-}
-
 function renderVideoList(container, videos) {
-  const html = videos.map(video => `
+  const html = videos.map(video => {
+    const cover = video.video_cover || Common.loadDefaultCover();
+    const safeCover = cover.toLowerCase().endsWith('.heic') ? Common.loadDefaultCover() : cover;
+    return `
     <div class="user-video-item" data-video-id="${video.id}">
-      <img src="${video.video_cover || Common.loadDefaultCover()}" alt="${Common.escapeHtml(video.video_name || '')}" class="user-video-cover" onerror="this.src='${Common.loadDefaultCover()}'">
+      <img src="${safeCover}" alt="${Common.escapeHtml(video.video_name || '')}" class="user-video-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="user-video-info">
         <h4 class="user-video-title">${Common.escapeHtml(video.video_name || '未知标题')}</h4>
         <div class="user-video-meta">
@@ -146,7 +152,8 @@ function renderVideoList(container, videos) {
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   container.innerHTML = html;
 
@@ -154,7 +161,7 @@ function renderVideoList(container, videos) {
     item.addEventListener('click', function (e) {
       if (e.target.tagName !== 'BUTTON') {
         const videoId = this.dataset.videoId;
-        if (videoId && !videoId.startsWith('mock_')) {
+        if (videoId) {
           window.location.href = `/pages/video-play.html?id=${videoId}`;
         }
       }
@@ -170,18 +177,6 @@ function renderVideoList(container, videos) {
     if (action === 'delete') deleteVideo(videoId);
     if (action === 'edit') editVideo(videoId);
   });
-}
-
-function loadMockVideos(container, title = '视频') {
-  const mockVideos = Array.from({ length: 3 }, (_, i) => ({
-    id: `mock_${i}`,
-    video_name: `${title} ${i + 1}`,
-    video_cover: `https://picsum.photos/seed/${i + 10}/320/180`,
-    play_count: Math.floor(Math.random() * 10000),
-    liked_count: Math.floor(Math.random() * 1000),
-    create_time: new Date().toISOString(),
-  }));
-  renderVideoList(container, mockVideos);
 }
 
 function editVideo(videoId) {
@@ -220,6 +215,8 @@ function initSettingsForm() {
       if (Object.keys(data).length > 0) {
         await API.updateUserInfo(data);
         Common.showSuccess('保存成功');
+        document.getElementById('setting-new-password').value = '';
+        document.getElementById('setting-confirm-password').value = '';
       }
     } catch (error) {
       Common.showError(error.message || '保存失败');
