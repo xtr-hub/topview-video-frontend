@@ -6,6 +6,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (!API.isLoggedIn()) { Common.goToLogin(); return; }
 
+  // 管理员显示管理后台入口
+  const user = API.getUserInfo();
+  if (user && user.role === 1) {
+    const adminLink = document.getElementById('admin-link');
+    if (adminLink) adminLink.style.display = 'block';
+  }
+
   const themeToggle = document.getElementById('theme-toggle');
   if (themeToggle) themeToggle.addEventListener('click', () => Common.toggleTheme());
 

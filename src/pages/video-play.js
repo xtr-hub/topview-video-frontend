@@ -17,6 +17,15 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
 
+  // 管理员显示管理后台入口
+  if (API.isLoggedIn()) {
+    const user = API.getUserInfo();
+    if (user && user.role === 1) {
+      const adminLink = document.getElementById('admin-link');
+      if (adminLink) adminLink.style.display = 'block';
+    }
+  }
+
   const themeToggle = document.getElementById('theme-toggle');
   if (themeToggle) themeToggle.addEventListener('click', () => Common.toggleTheme());
 
@@ -304,22 +313,29 @@ if (submitCommentBtn) {
   });
 }
 
-function loadRecommendedVideos() {
+async function loadRecommendedVideos() {
   const container = document.getElementById('recommended-list');
-  const mockVideos = Array.from({ length: 8 }, (_, i) => ({
-    id: `rec_${i}`,
-    video_name: `推荐视频 ${i + 1} - 精彩不容错过`,
-    video_cover: `https://picsum.photos/seed/rec${i}/280/156`,
-    play_count: Math.floor(Math.random() * 50000),
-    username: `UP 主${i + 1}`,
-  }));
+  try {
+    const result = await API.getRecommendedVideos({ page: 1, size: 8 });
+    const videos = result.data || [];
+    if (videos.length === 0) {
+      container.innerHTML = '<div class="empty-state">暂无推荐</div>';
+      return;
+    }
+    renderRecommended(videos);
+  } catch {
+    container.innerHTML = '<div class="empty-state">暂无推荐</div>';
+  }
+}
 
-  container.innerHTML = mockVideos.map(video => `
+function renderRecommended(videos) {
+  const container = document.getElementById('recommended-list');
+  container.innerHTML = videos.map(video => `
     <div class="recommended-item" data-video-id="${video.id}">
-      <img src="${video.video_cover}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
+      <img src="${video.video_cover || Common.loadDefaultCover()}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="recommended-info">
-        <h4 class="recommended-title">${Common.escapeHtml(video.video_name)}</h4>
-        <span class="recommended-author">${Common.escapeHtml(video.username)}</span>
+        <h4 class="recommended-title">${Common.escapeHtml(video.video_name || '未知视频')}</h4>
+        <span class="recommended-author">${Common.escapeHtml(video.username || '未知')}</span>
       </div>
     </div>
   `).join('');

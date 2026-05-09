@@ -57,6 +57,12 @@ function updateLoginStatus() {
   if (API.isLoggedIn()) {
     if (loggedInMenu) loggedInMenu.style.display = 'flex';
     if (authButtons) authButtons.style.display = 'none';
+    // 管理员显示管理后台入口
+    const user = API.getUserInfo();
+    if (user && user.role === 1) {
+      const adminLink = document.getElementById('admin-link');
+      if (adminLink) adminLink.style.display = 'block';
+    }
   } else {
     if (loggedInMenu) loggedInMenu.style.display = 'none';
     if (authButtons) authButtons.style.display = 'flex';
