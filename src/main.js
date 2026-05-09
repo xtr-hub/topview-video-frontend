@@ -5,7 +5,7 @@ import './styles/home.css';
 
 let currentPage = 1;
 const pageSize = 12;
-let currentSort = 'latest';
+let currentSort = sessionStorage.getItem('video_sort') || 'latest';
 let isLoading = false;
 let hasMore = true;
 
@@ -100,11 +100,18 @@ async function performSearch() {
 }
 
 function initSort() {
+  // 恢复上次排序按钮选中状态
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    if (btn.dataset.sort === currentSort) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+
   document.querySelectorAll('.sort-btn').forEach(btn => {
     btn.addEventListener('click', function () {
       document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
       this.classList.add('active');
       currentSort = this.dataset.sort;
+      sessionStorage.setItem('video_sort', currentSort);
       resetAndLoad();
     });
   });

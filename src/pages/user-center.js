@@ -107,10 +107,22 @@ function renderUserInfo(userInfo) {
 function initTabs() {
   const tabBtns = document.querySelectorAll('.user-tabs .tab-btn');
   const tabContents = document.querySelectorAll('.tab-content');
+  const savedTab = sessionStorage.getItem('user_tab') || 'my-videos';
+
+  tabBtns.forEach(btn => {
+    if (btn.dataset.tab === savedTab) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+  tabContents.forEach(content => {
+    content.classList.remove('active');
+    if (content.id === savedTab) content.classList.add('active');
+  });
+  loadTabContent(savedTab);
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', function () {
       const tab = this.dataset.tab;
+      sessionStorage.setItem('user_tab', tab);
       tabBtns.forEach(b => b.classList.remove('active'));
       this.classList.add('active');
       tabContents.forEach(content => {
@@ -372,7 +384,8 @@ async function loadUnreadNotificationCount() {
 
 function toggleNotificationDropdown() {
   const dropdown = document.getElementById('notification-dropdown');
-  if (dropdown.style.display === 'none') {
+  const display = dropdown.style.display;
+  if (display === 'none' || display === '') {
     dropdown.style.display = 'block';
     loadNotifications();
   } else {

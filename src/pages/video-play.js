@@ -484,7 +484,8 @@ async function loadUnreadNotificationCount() {
 
 function toggleNotificationDropdown() {
   const dropdown = document.getElementById('notification-dropdown');
-  if (dropdown.style.display === 'none') {
+  const display = dropdown.style.display;
+  if (display === 'none' || display === '') {
     dropdown.style.display = 'block';
     loadNotifications();
   } else {
