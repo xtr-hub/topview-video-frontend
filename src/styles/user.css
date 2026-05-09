@@ -90,6 +90,13 @@
 
 .stat-item {
     text-align: center;
+    padding: var(--space-md) var(--space-xl);
+    border-radius: var(--radius-md);
+    transition: all var(--duration) var(--ease);
+}
+
+.stat-item:hover {
+    background: var(--primary-light);
 }
 
 .stat-value {

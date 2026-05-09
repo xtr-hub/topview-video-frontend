@@ -292,7 +292,7 @@ function loadDefaultAvatar() {
 }
 
 function loadDefaultCover() {
-  return 'https://picsum.photos/320/180';
+  return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM2NjdlNzYiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0OTUxNTciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgZmlsbD0idXJsKCNnKSIvPjxwb2x5Z29uIHBvaW50cz0iMTQ4LDc1IDE0OCwxMDUgMTcyLDkwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuNSkiLz48L3N2Zz4=';
 }
 
 function navigateTo(url) { window.location.href = url; }
@@ -332,13 +332,11 @@ function createVideoCard(video) {
   const author = video.username || '未知作者';
   const playCount = formatPlayCount(video.play_count || 0);
   const duration = video.video_duration || 0;
-  // 浏览器不支持 HEIC 格式，回退到默认封面
-  const safeCover = cover.toLowerCase().endsWith('.heic') ? loadDefaultCover() : cover;
 
   return `
     <div class="video-card" data-video-id="${video.id}">
       <div class="video-cover">
-        <img src="${safeCover}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='${loadDefaultCover()}'">
+        <img src="${cover}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='${loadDefaultCover()}'">
         ${duration ? `<span class="video-duration">${formatDuration(duration)}</span>` : ''}
       </div>
       <div class="video-info">

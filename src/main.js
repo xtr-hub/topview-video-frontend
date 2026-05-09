@@ -15,8 +15,23 @@ document.addEventListener('DOMContentLoaded', function () {
   initHeader();
   initSort();
   initNotifications();
+  showSkeleton();
   loadVideoList();
 });
+
+function showSkeleton() {
+  const container = document.getElementById('video-list');
+  const html = Array(8).fill('').map(() => `
+    <div class="skeleton-card">
+      <div class="skeleton-cover"></div>
+      <div class="skeleton-info">
+        <div class="skeleton-title"></div>
+        <div class="skeleton-meta"></div>
+      </div>
+    </div>
+  `).join('');
+  container.innerHTML = html;
+}
 
 function initHeader() {
   const uploadBtn = document.getElementById('upload-btn');
@@ -141,8 +156,13 @@ async function loadVideoList() {
 
     if (videos.length === 0) {
       hasMore = false;
-      if (currentPage === 1) showEmptyState();
+      if (currentPage === 1) {
+        document.getElementById('video-list').innerHTML = '';
+        showEmptyState();
+      }
     } else {
+      // 首次加载清除骨架屏
+      if (currentPage === 1) document.getElementById('video-list').innerHTML = '';
       renderVideos(videos);
       currentPage++;
     }

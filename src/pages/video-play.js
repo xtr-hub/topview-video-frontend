@@ -269,7 +269,7 @@ function renderComments(comments) {
   const container = document.getElementById('comment-list');
   const html = comments.map(comment => `
     <div class="comment-item" data-comment-id="${comment.id}">
-      <img src="${comment.user_image || Common.loadDefaultAvatar()}" alt="" class="comment-avatar">
+      <img src="${comment.user_image || Common.loadDefaultAvatar()}" alt="" class="comment-avatar" onerror="this.src='${Common.loadDefaultAvatar()}'">
       <div class="comment-content">
         <div class="comment-header">
           <span class="comment-author">${Common.escapeHtml(comment.username || '未知用户')}</span>
@@ -277,7 +277,7 @@ function renderComments(comments) {
         </div>
         <div class="comment-text">${Common.escapeHtml(comment.content)}</div>
         <div class="comment-actions">
-          <span class="comment-action like-btn" data-comment-id="${comment.id}">👍 ${comment.liked_count || 0}</span>
+          <span class="comment-action like-btn" data-comment-id="${comment.id}">👍 <span class="like-count">${comment.liked_count || 0}</span></span>
           <span class="comment-action reply-btn" data-comment-id="${comment.id}" data-username="${Common.escapeHtml(comment.username || '未知用户')}">回复</span>
         </div>
       </div>
@@ -294,8 +294,9 @@ function renderComments(comments) {
       try {
         await API.likeComment(commentId);
         Common.showSuccess('点赞成功');
-        const current = parseInt(this.textContent.replace('👍 ', ''));
-        this.textContent = `👍 ${current + 1}`;
+        const countEl = this.querySelector('.like-count');
+        const current = parseInt(countEl.textContent);
+        countEl.textContent = current + 1;
       } catch (error) { Common.showError(error.message || '点赞失败'); }
     });
   });
@@ -360,10 +361,9 @@ function renderRecommended(videos) {
   const container = document.getElementById('recommended-list');
   container.innerHTML = videos.map(video => {
     const cover = video.video_cover || Common.loadDefaultCover();
-    const safeCover = cover.toLowerCase().endsWith('.heic') ? Common.loadDefaultCover() : cover;
     return `
     <div class="recommended-item" data-video-id="${video.id}">
-      <img src="${safeCover}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
+      <img src="${cover}" alt="" class="recommended-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="recommended-info">
         <h4 class="recommended-title">${Common.escapeHtml(video.video_name || '未知视频')}</h4>
         <span class="recommended-author">${Common.escapeHtml(video.username || '未知')}</span>

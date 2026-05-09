@@ -121,12 +121,18 @@
     font-weight: 500;
     transition: all var(--duration) var(--ease);
     border: 1px solid transparent;
+    position: relative;
 }
 
 .action-btn:hover {
     background: var(--primary-light);
     color: var(--primary-color);
     border-color: rgba(79, 110, 247, 0.2);
+    transform: translateY(-1px);
+}
+
+.action-btn:active {
+    transform: translateY(0);
 }
 
 .action-btn.active {
@@ -321,10 +327,22 @@
     font-size: 16px;
     font-weight: 700;
     margin-bottom: var(--space-xl);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.comment-section h3::before {
+    content: '';
+    width: 3px;
+    height: 18px;
+    background: var(--primary-color);
+    border-radius: 2px;
 }
 
 .comment-input-wrapper {
     margin-bottom: var(--space-xl);
+    position: relative;
 }
 
 .comment-input-wrapper textarea {
@@ -346,6 +364,10 @@
     background: var(--bg-primary);
 }
 
+.comment-input-wrapper textarea::placeholder {
+    color: var(--text-muted);
+}
+
 .comment-input-wrapper button {
     padding: 10px 28px;
     background: var(--primary-color);
@@ -362,6 +384,12 @@
     box-shadow: var(--shadow-sm);
 }
 
+.comment-input-wrapper button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
 /* 评论列表 */
 .comment-list {
     display: flex;
@@ -372,13 +400,19 @@
 .comment-item {
     display: flex;
     gap: var(--space-md);
-    padding-bottom: var(--space-xl);
+    padding: var(--space-lg) var(--space-md);
     border-bottom: 1px solid var(--border-color);
+    transition: background var(--duration) var(--ease);
+    border-radius: var(--radius-sm);
 }
 
 .comment-item:last-child {
     border-bottom: none;
     padding-bottom: 0;
+}
+
+.comment-item:hover {
+    background: var(--bg-secondary);
 }
 
 .comment-avatar {
@@ -388,6 +422,7 @@
     flex-shrink: 0;
     border: 2px solid var(--border-color);
     transition: border-color var(--duration) var(--ease);
+    background: var(--bg-tertiary);
 }
 
 .comment-item:hover .comment-avatar {
@@ -396,6 +431,7 @@
 
 .comment-content {
     flex: 1;
+    min-width: 0;
 }
 
 .comment-header {
@@ -421,11 +457,13 @@
     color: var(--text-secondary);
     line-height: 1.65;
     margin-bottom: var(--space-sm);
+    word-break: break-word;
 }
 
 .comment-actions {
     display: flex;
     gap: var(--space-xl);
+    align-items: center;
 }
 
 .comment-action {
@@ -437,10 +475,23 @@
     gap: 4px;
     font-weight: 500;
     transition: color var(--duration) var(--ease);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
 }
 
 .comment-action:hover {
     color: var(--primary-color);
+    background: var(--primary-light);
+}
+
+.comment-action .like-count {
+    font-size: 11px;
+    min-width: 12px;
+}
+
+/* 回复按钮特殊样式 */
+.comment-action.reply-btn {
+    margin-left: auto;
 }
 
 /* 推荐视频 */

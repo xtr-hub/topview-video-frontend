@@ -1,6 +1,6 @@
 /* 管理后台样式 */
 .admin-container {
-    max-width: 1200px;
+    max-width: 1400px;
 }
 
 /* 统计栏 */
@@ -19,11 +19,29 @@
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-color);
     transition: all var(--duration) var(--ease);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), #818cf8);
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease);
 }
 
 .stat-card:hover {
     box-shadow: var(--shadow-md);
     transform: translateY(-2px);
+}
+
+.stat-card:hover::before {
+    opacity: 1;
 }
 
 .stat-card .stat-value {
@@ -42,38 +60,63 @@
     font-weight: 500;
 }
 
-/* 管理标签 */
+/* 卡片容器：统一包裹 Tab + 内容 */
+.admin-card {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+/* 管理标签 — 贴卡片顶部 */
 .admin-tabs {
     display: flex;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-xl);
-    background: var(--bg-primary);
-    padding: var(--space-sm);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-color);
+    gap: 0;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0;
+    background: var(--bg-secondary);
 }
 
 .admin-tabs .tab-btn {
-    padding: var(--space-md) var(--space-xl);
+    flex: 1;
+    padding: var(--space-lg) var(--space-xl);
     border: none;
     background: transparent;
     color: var(--text-secondary);
-    border-radius: var(--radius-sm);
+    border-radius: 0;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
     transition: all var(--duration) var(--ease);
+    position: relative;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
 }
 
 .admin-tabs .tab-btn:hover {
-    background: var(--bg-secondary);
+    background: var(--bg-hover);
     color: var(--primary-color);
 }
 
 .admin-tabs .tab-btn.active {
-    background: var(--primary-color);
-    color: white;
-    box-shadow: 0 2px 8px rgba(79, 110, 247, 0.25);
+    background: var(--bg-primary);
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    box-shadow: none;
+}
+
+/* Tab 内容区 */
+.admin-tab-body {
+    padding: var(--space-xl);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
 }
 
 /* 工具栏 */
@@ -81,6 +124,7 @@
     display: flex;
     gap: var(--space-md);
     margin-bottom: var(--space-lg);
+    align-items: center;
 }
 
 .admin-toolbar input {
@@ -108,6 +152,7 @@
     color: var(--text-primary);
     font-size: 14px;
     transition: all var(--duration) var(--ease);
+    white-space: nowrap;
 }
 
 .admin-toolbar select:focus {
@@ -125,6 +170,7 @@
     font-size: 14px;
     font-weight: 600;
     transition: all var(--duration) var(--ease);
+    white-space: nowrap;
 }
 
 .admin-toolbar button:hover {
@@ -138,22 +184,19 @@
     width: 100%;
     border-collapse: collapse;
     background: var(--bg-primary);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-color);
 }
 
 .admin-table th {
     padding: var(--space-md) var(--space-lg);
     background: var(--bg-secondary);
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     text-align: left;
-    border-bottom: 1px solid var(--border-color);
-    letter-spacing: 0.01em;
+    border-bottom: 2px solid var(--border-color);
+    letter-spacing: 0.03em;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .admin-table td {
@@ -165,8 +208,13 @@
     transition: background var(--duration) var(--ease);
 }
 
+.admin-table tbody tr {
+    transition: all var(--duration) var(--ease);
+}
+
 .admin-table tbody tr:hover td {
-    background: var(--bg-secondary);
+    background: var(--primary-light);
+    color: var(--text-primary);
 }
 
 .admin-table tr:last-child td {
@@ -174,15 +222,22 @@
 }
 
 .table-cover {
-    width: 60px;
-    height: 40px;
+    width: 80px;
+    height: 45px;
     border-radius: var(--radius-sm);
     object-fit: cover;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration) var(--ease);
+}
+
+.admin-table tbody tr:hover .table-cover {
+    transform: scale(1.05);
 }
 
 .table-actions {
     display: flex;
     gap: var(--space-sm);
+    flex-wrap: nowrap;
 }
 
 .empty-table {
@@ -361,10 +416,14 @@
     }
 
     .admin-toolbar {
-        flex-wrap: wrap;
+        flex-direction: column;
     }
 
     .admin-table {
         font-size: 12px;
+    }
+
+    .table-actions {
+        flex-direction: column;
     }
 }

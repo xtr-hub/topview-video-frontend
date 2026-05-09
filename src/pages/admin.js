@@ -32,10 +32,10 @@ async function loadStats() {
     const result = await API.getAdminStats();
     const stats = result.data || {};
     container.innerHTML = `
-      <div class="stat-card"><span class="stat-value">${stats.videoCount || 0}</span><span class="stat-label">视频总数</span></div>
-      <div class="stat-card"><span class="stat-value">${stats.userCount || 0}</span><span class="stat-label">用户总数</span></div>
-      <div class="stat-card"><span class="stat-value">${stats.commentCount || 0}</span><span class="stat-label">评论总数</span></div>
-      <div class="stat-card"><span class="stat-value">${Common.formatPlayCount(stats.totalPlayCount || 0)}</span><span class="stat-label">总播放</span></div>
+      <div class="stat-card"><span class="stat-value">${stats.video_count || 0}</span><span class="stat-label">视频总数</span></div>
+      <div class="stat-card"><span class="stat-value">${stats.user_count || 0}</span><span class="stat-label">用户总数</span></div>
+      <div class="stat-card"><span class="stat-value">${stats.comment_count || 0}</span><span class="stat-label">评论总数</span></div>
+      <div class="stat-card"><span class="stat-value">${Common.formatPlayCount(stats.total_play_count || 0)}</span><span class="stat-label">总播放</span></div>
     `;
   } catch {
     container.innerHTML = '<div class="stat-card">统计数据加载失败</div>';
@@ -81,11 +81,10 @@ async function loadVideoReview() {
 
     tbody.innerHTML = videos.map(v => {
       const cover = v.video_cover || Common.loadDefaultCover();
-      const safeCover = cover.toLowerCase().endsWith('.heic') ? Common.loadDefaultCover() : cover;
       return `
       <tr data-video-id="${v.id}">
         <td>${v.id}</td>
-        <td><img src="${safeCover}" class="table-cover" alt="" onerror="this.src='${Common.loadDefaultCover()}'"></td>
+        <td><img src="${cover}" class="table-cover" alt="" onerror="this.src='${Common.loadDefaultCover()}'"></td>
         <td>${Common.escapeHtml(v.video_name || '未知')}</td>
         <td>${Common.escapeHtml(v.username || '未知')}</td>
         <td>${statusLabel(v.status)}</td>

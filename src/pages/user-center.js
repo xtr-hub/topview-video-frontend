@@ -147,10 +147,9 @@ function loadTabContent(tab) {
 function renderVideoList(container, videos) {
   const html = videos.map(video => {
     const cover = video.video_cover || Common.loadDefaultCover();
-    const safeCover = cover.toLowerCase().endsWith('.heic') ? Common.loadDefaultCover() : cover;
     return `
     <div class="user-video-item" data-video-id="${video.id}">
-      <img src="${safeCover}" alt="${Common.escapeHtml(video.video_name || '')}" class="user-video-cover" onerror="this.src='${Common.loadDefaultCover()}'">
+      <img src="${cover}" alt="${Common.escapeHtml(video.video_name || '')}" class="user-video-cover" onerror="this.src='${Common.loadDefaultCover()}'">
       <div class="user-video-info">
         <h4 class="user-video-title">${Common.escapeHtml(video.video_name || '未知标题')}</h4>
         <div class="user-video-meta">
