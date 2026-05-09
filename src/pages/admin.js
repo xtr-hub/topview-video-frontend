@@ -92,10 +92,12 @@ async function loadVideoReview() {
         <td>${v.liked_count || 0}</td>
         <td>${v.comments_count || 0}</td>
         <td>${Common.formatDateTime(v.create_time)}</td>
-        <td class="table-actions">
-          ${v.status !== 1 ? `<button class="btn-approve" data-action="approve" data-id="${v.id}">通过</button>` : ''}
-          ${v.status !== 2 ? `<button class="btn-reject" data-action="reject" data-id="${v.id}">下架</button>` : ''}
-          <button class="btn-delete" data-action="delete" data-id="${v.id}">删除</button>
+        <td>
+          <div class="table-actions">
+            ${v.status !== 1 ? `<button class="btn-approve" data-action="approve" data-id="${v.id}">通过</button>` : ''}
+            ${v.status !== 2 ? `<button class="btn-reject" data-action="reject" data-id="${v.id}">下架</button>` : ''}
+            <button class="btn-delete" data-action="delete" data-id="${v.id}">删除</button>
+          </div>
         </td>
       </tr>
     `;

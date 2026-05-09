@@ -199,6 +199,7 @@
     letter-spacing: 0.03em;
     text-transform: uppercase;
     white-space: nowrap;
+    vertical-align: middle;
 }
 
 .admin-table td {
@@ -208,6 +209,7 @@
     border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
     transition: background var(--duration) var(--ease);
+    line-height: 1.5;
 }
 
 .admin-table tbody tr {
@@ -240,6 +242,8 @@
     display: flex;
     gap: var(--space-sm);
     flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
 }
 
 .empty-table {
