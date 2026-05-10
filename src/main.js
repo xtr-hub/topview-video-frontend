@@ -12,12 +12,38 @@ let hasMore = true;
 document.addEventListener('DOMContentLoaded', function () {
   Common.initTheme();
   updateLoginStatus();
+  loadLatestUserInfo();
   initHeader();
   initSort();
   initNotifications();
   showSkeleton();
   loadVideoList();
 });
+
+async function loadLatestUserInfo() {
+  if (!API.isLoggedIn()) return;
+  try {
+    const result = await API.getUserInfoAPI();
+    const info = result.data || {};
+    API.saveUserInfo(info);
+    updateAvatar(info.image);
+    if (info.role === 1) {
+      const adminLink = document.getElementById('admin-link');
+      if (adminLink) adminLink.style.display = 'block';
+    }
+  } catch {
+    // 后端未连接，忽略
+  }
+}
+
+function updateAvatar(imageUrl) {
+  if (!imageUrl) return;
+  const avatar = document.getElementById('user-avatar');
+  if (avatar) {
+    avatar.src = imageUrl;
+    avatar.onerror = () => { avatar.src = '/assets/images/default-avatar.svg'; };
+  }
+}
 
 function showSkeleton() {
   const container = document.getElementById('video-list');
@@ -72,11 +98,13 @@ function updateLoginStatus() {
   if (API.isLoggedIn()) {
     if (loggedInMenu) loggedInMenu.style.display = 'flex';
     if (authButtons) authButtons.style.display = 'none';
-    // 管理员显示管理后台入口
     const user = API.getUserInfo();
-    if (user && user.role === 1) {
-      const adminLink = document.getElementById('admin-link');
-      if (adminLink) adminLink.style.display = 'block';
+    if (user) {
+      if (user.image) updateAvatar(user.image);
+      if (user.role === 1) {
+        const adminLink = document.getElementById('admin-link');
+        if (adminLink) adminLink.style.display = 'block';
+      }
     }
   } else {
     if (loggedInMenu) loggedInMenu.style.display = 'none';

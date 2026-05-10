@@ -260,7 +260,7 @@ function initChangeAvatar() {
         const formData = new FormData();
         formData.append('avatar', file);
         const result = await API.request('/api/user/avatar', { method: 'POST', body: formData, needAuth: true });
-        const imageUrl = result.data?.image || result.data?.url || '';
+        const imageUrl = typeof result.data === 'string' ? result.data : (result.data?.image || result.data?.url || '');
         if (imageUrl) {
           const profileAvatar = document.getElementById('profile-avatar');
           if (profileAvatar) profileAvatar.src = imageUrl;

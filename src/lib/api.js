@@ -143,9 +143,10 @@ async function sendCode(phone) {
   return post('/user/code', { phone });
 }
 
-async function loginByPhone(phone, code, password = '') {
+async function loginByPhone(phone, code, password = '', username = '') {
   const data = { phone, code };
   if (password) data.password = password;
+  if (username) data.username = username;
   const result = await post('/user/login', data);
   const token = typeof result.data === 'string' ? result.data : (result.data?.token || '');
   if (token) saveToken(token);

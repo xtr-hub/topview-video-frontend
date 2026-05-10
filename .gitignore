@@ -22,12 +22,14 @@ Thumbs.db
 desktop.ini
 
 # Nginx 运行时
-server/logs/
-server/temp/
-server/nginx.pid
+logs/
+nginx.pid
 
 # Nginx 二进制（体积大，建议单独管理）
-server/nginx.exe
+nginx.exe
+
+# 构建产物
+html/
 
 # Claude Code 配置
 .claude/

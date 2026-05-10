@@ -136,8 +136,8 @@ function initRegister() {
     submitBtn.textContent = '注册中...';
 
     try {
-      // v2.0 注册通过手机号登录接口自动完成，传入 password 即可自动注册新用户
-      await API.loginByPhone(phone, code, password);
+      // v2.0 注册通过手机号登录接口自动完成，传入 password 和 username 即可自动注册新用户
+      await API.loginByPhone(phone, code, password, username);
       Common.showToast('注册并登录成功', 'success');
       setTimeout(() => { window.location.href = '/index.html'; }, 500);
     } catch (error) {
