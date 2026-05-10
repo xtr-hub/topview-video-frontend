@@ -60,7 +60,7 @@ function isLoggedIn() {
 // ==================== 请求方法 ====================
 
 async function request(url, options = {}) {
-  const { method = 'GET', headers = {}, body = null, needAuth = false } = options;
+  const { method = 'GET', headers = {}, body = null, needAuth = false, timeout = 10000 } = options;
 
   const config = {
     method,
@@ -89,7 +89,12 @@ async function request(url, options = {}) {
   }
 
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    config.signal = controller.signal;
+
     const response = await fetch(API_BASE_URL + url, config);
+    clearTimeout(timer);
 
     if (!response.ok) {
       const statusText = response.statusText || 'Unknown Error';
@@ -110,6 +115,9 @@ async function request(url, options = {}) {
     return data;
   } catch (error) {
     console.error('API 请求错误:', error);
+    if (error.name === 'AbortError') {
+      throw new Error('请求超时，请稍后重试');
+    }
     if (error.message.includes('401')) {
       removeToken();
       window.location.href = '/pages/login.html';

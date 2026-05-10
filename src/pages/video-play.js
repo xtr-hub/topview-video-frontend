@@ -267,24 +267,68 @@ function showReplyModal(commentId, authorName, callback) {
 
 function renderComments(comments) {
   const container = document.getElementById('comment-list');
-  const html = comments.map(comment => `
-    <div class="comment-item" data-comment-id="${comment.id}">
-      <img src="${comment.user_image || Common.loadDefaultAvatar()}" alt="" class="comment-avatar" onerror="this.src='${Common.loadDefaultAvatar()}'">
-      <div class="comment-content">
-        <div class="comment-header">
-          <span class="comment-author">${Common.escapeHtml(comment.username || '未知用户')}</span>
-          <span class="comment-time">${Common.formatRelativeTime(comment.create_time)}</span>
-        </div>
-        <div class="comment-text">${Common.escapeHtml(comment.content)}</div>
-        <div class="comment-actions">
-          <span class="comment-action like-btn" data-comment-id="${comment.id}">👍 <span class="like-count">${comment.liked_count || 0}</span></span>
-          <span class="comment-action reply-btn" data-comment-id="${comment.id}" data-username="${Common.escapeHtml(comment.username || '未知用户')}">回复</span>
+
+  // 按 parent_id 分组
+  const rootComments = [];
+  const replyMap = {};
+  comments.forEach(c => {
+    if (c.parent_id) {
+      if (!replyMap[c.parent_id]) replyMap[c.parent_id] = [];
+      replyMap[c.parent_id].push(c);
+    } else {
+      rootComments.push(c);
+    }
+  });
+
+  const html = rootComments.map(comment => {
+    const replies = replyMap[comment.id] || [];
+    const replyHtml = replies.map(r => `
+      <div class="reply-item">
+        <img src="${r.user_image || Common.loadDefaultAvatar()}" alt="" class="reply-avatar" onerror="this.src='${Common.loadDefaultAvatar()}'">
+        <div class="reply-content">
+          <div class="reply-header">
+            <span class="reply-author">${Common.escapeHtml(r.username || '未知用户')}</span>
+            <span class="reply-time">${Common.formatRelativeTime(r.create_time)}</span>
+          </div>
+          <div class="reply-text">${Common.escapeHtml(r.content)}</div>
         </div>
       </div>
-    </div>
-  `).join('');
+    `).join('');
+
+    return `
+      <div class="comment-item" data-comment-id="${comment.id}">
+        <img src="${comment.user_image || Common.loadDefaultAvatar()}" alt="" class="comment-avatar" onerror="this.src='${Common.loadDefaultAvatar()}'">
+        <div class="comment-content">
+          <div class="comment-header">
+            <span class="comment-author">${Common.escapeHtml(comment.username || '未知用户')}</span>
+            <span class="comment-time">${Common.formatRelativeTime(comment.create_time)}</span>
+          </div>
+          <div class="comment-text">${Common.escapeHtml(comment.content)}</div>
+          <div class="comment-actions">
+            <span class="comment-action like-btn" data-comment-id="${comment.id}">👍 <span class="like-count">${comment.liked_count || 0}</span></span>
+            <span class="comment-action reply-btn" data-comment-id="${comment.id}" data-username="${Common.escapeHtml(comment.username || '未知用户')}">回复</span>
+            ${replies.length > 0 ? `<span class="reply-toggle">共 ${replies.length} 条回复</span>` : ''}
+          </div>
+          ${replies.length > 0 ? `<div class="reply-list">${replyHtml}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
 
   container.innerHTML = html;
+
+  // 展开/折叠回复
+  container.querySelectorAll('.reply-toggle').forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const replyList = this.parentElement.nextElementSibling;
+      if (replyList) {
+        const isHidden = replyList.style.display === 'none';
+        replyList.style.display = isHidden ? 'block' : 'none';
+        this.textContent = isHidden ? '收起回复' : this.textContent.replace('收起回复', `共 ${replyList.children.length} 条回复`);
+      }
+    });
+  });
 
   container.querySelectorAll('.like-btn').forEach(btn => {
     btn.addEventListener('click', async function (e) {

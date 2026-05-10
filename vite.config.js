@@ -13,6 +13,7 @@ export default defineConfig({
         'user-center': 'src/pages/user-center.html',
         'video-play': 'src/pages/video-play.html',
         admin: 'src/pages/admin.html',
+        notifications: 'src/pages/notifications.html',
       },
     },
   },

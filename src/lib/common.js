@@ -369,6 +369,42 @@ function toggleTheme() {
   if (icon) icon.textContent = next === 'dark' ? '☀️' : '🌙';
 }
 
+// ==================== 页面通用初始化 ====================
+
+function initThemeToggle() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  // 同步图标
+  const current = document.documentElement.getAttribute('data-theme');
+  const icon = btn.querySelector('.theme-icon');
+  if (icon) icon.textContent = current === 'dark' ? '☀️' : '🌙';
+  btn.addEventListener('click', () => {
+    toggleTheme();
+    // 更新图标（toggleTheme 内部已处理，但保险起见再同步一次）
+    const next = document.documentElement.getAttribute('data-theme');
+    const ic = btn.querySelector('.theme-icon');
+    if (ic) ic.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+}
+
+function initLogoutBtn() {
+  const btn = document.getElementById('logout-btn');
+  if (!btn) return;
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.API.logout();
+  });
+}
+
+function showAdminLinkIfAdmin() {
+  const link = document.getElementById('admin-link');
+  if (!link) return;
+  const userInfo = window.API.getUserInfo();
+  if (userInfo && (userInfo.role === 'admin' || userInfo.role === 'super_admin')) {
+    link.style.display = '';
+  }
+}
+
 // ==================== 注入全局样式（一次性） ====================
 
 (function injectStyles() {
@@ -477,4 +513,7 @@ window.Common = {
   randomString,
   initTheme,
   toggleTheme,
+  initThemeToggle,
+  initLogoutBtn,
+  showAdminLinkIfAdmin,
 };
