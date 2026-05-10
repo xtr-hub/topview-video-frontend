@@ -48,7 +48,7 @@ async function loadNotifications() {
 function renderNotifications(notifications) {
   const container = document.getElementById('notification-list');
   const html = notifications.map(n => `
-    <div class="notification-item ${n.is_read ? '' : 'unread'}" data-id="${n.id}">
+    <div class="notification-item ${n.is_read ? '' : 'unread'}" data-id="${n.id}" data-video-id="${n.video_id || ''}" data-user-id="${n.user_id || ''}">
       <div class="notification-icon">${getNotificationIcon(n.type)}</div>
       <div class="notification-content">
         <div class="notification-title">${Common.escapeHtml(n.title)}</div>
@@ -59,14 +59,22 @@ function renderNotifications(notifications) {
   `).join('');
   container.innerHTML = html;
 
-  container.querySelectorAll('.notification-item.unread').forEach(item => {
+  container.querySelectorAll('.notification-item.unread').forEach((item) => {
+    const id = item.dataset.id;
     item.addEventListener('click', async function () {
-      const id = this.dataset.id;
       if (id) {
         try { await API.markNotificationRead(id); } catch {}
         this.classList.add('read');
         this.classList.remove('unread');
         loadUnreadNotificationCount();
+        // 跳转逻辑
+        const videoId = this.dataset.videoId;
+        const userId = this.dataset.userId;
+        if (videoId) {
+          window.location.href = `/pages/video-play.html?id=${videoId}`;
+        } else if (userId) {
+          window.location.href = `/pages/user-center.html?user_id=${userId}`;
+        }
       }
     });
   });

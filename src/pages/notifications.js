@@ -65,7 +65,7 @@ function getFilterParams() {
 
 async function loadNotifications() {
   const container = document.getElementById('notification-list');
-  container.innerHTML = '<div class="loading-state">加载中...</div>';
+  const scrollTop = window.scrollY;
 
   try {
     const params = getFilterParams();
@@ -84,12 +84,14 @@ async function loadNotifications() {
   } catch (error) {
     container.innerHTML = '<div class="empty-state"><div class="empty-state-text">加载失败</div></div>';
   }
+  // 数据加载完成后恢复滚动位置
+  window.scrollTo(0, scrollTop);
 }
 
 function renderNotifications(notifications) {
   const container = document.getElementById('notification-list');
   const html = notifications.map(n => `
-    <div class="notification-item ${n.is_read ? '' : 'unread'}" data-id="${n.id}">
+    <div class="notification-item ${n.is_read ? '' : 'unread'}" data-id="${n.id}" data-video-id="${n.video_id || ''}" data-user-id="${n.user_id || ''}">
       <div class="notification-icon">${getNotificationIcon(n.type)}</div>
       <div class="notification-content">
         <div class="notification-title">${Common.escapeHtml(n.title || '通知')}</div>
@@ -100,14 +102,23 @@ function renderNotifications(notifications) {
   `).join('');
   container.innerHTML = html;
 
-  container.querySelectorAll('.notification-item').forEach(item => {
+  container.querySelectorAll('.notification-item').forEach((item, idx) => {
+    const n = notifications[idx];
     item.addEventListener('click', async function () {
-      const id = this.dataset.id;
-      if (!id || this.classList.contains('read')) return;
-      try { await API.markNotificationRead(id); } catch {}
-      this.classList.add('read');
-      this.classList.remove('unread');
-      loadNotifications();
+      const id = n.id;
+      if (!this.classList.contains('read')) {
+        try { await API.markNotificationRead(id); } catch {}
+        this.classList.add('read');
+        this.classList.remove('unread');
+      }
+      // 有 video_id 则跳转视频播放页，有 user_id 则跳转用户主页
+      if (n.video_id) {
+        window.location.href = `/pages/video-play.html?id=${n.video_id}`;
+      } else if (n.user_id) {
+        window.location.href = `/pages/user-center.html?user_id=${n.user_id}`;
+      } else {
+        loadNotifications();
+      }
     });
   });
 }

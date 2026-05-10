@@ -103,14 +103,25 @@
     border-bottom: 1px solid var(--border-color);
     cursor: pointer;
     transition: background var(--duration) var(--ease);
+    position: relative;
+}
+
+.notification-item:hover {
+    background: var(--bg-secondary);
 }
 
 .notification-item:last-child {
     border-bottom: none;
 }
 
-.notification-item:hover {
-    background: var(--bg-secondary);
+.notification-item:not(.unread):hover::after {
+    content: '→';
+    position: absolute;
+    right: var(--space-lg);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--text-muted);
 }
 
 .notification-item.unread {
@@ -121,15 +132,7 @@
     background: var(--primary-light, rgba(79, 110, 247, 0.1));
 }
 
-.notification-item.unread::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: var(--primary-color);
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 8px;
-}
+/* 未读项通过背景色区分，不再使用 ::before 圆点 */
 
 .notification-icon {
     font-size: 24px;
